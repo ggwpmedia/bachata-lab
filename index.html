@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bachata Lab</title>
 <meta name="description" content="Deine Bachata-Tutorial-Datenbank mit Lernfortschritt, synchron auf allen Geräten.">
-<meta name="theme-color" content="#1b1430">
+<meta name="theme-color" content="#0b1530">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bachata Lab">
@@ -14,32 +14,30 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 /* Layout: mobile-first app shell. Sticky header, one content column, fixed bottom tab bar with a centre add button.
    From 900px the tabs move into the header and the library becomes a multi-column grid. */
 :root {
-  --bg: #f6f4fa; --surface: #ffffff; --surface-2: #eeeaf5; --ink: #1b1430; --ink-2: #5d5573; --line: #e2dcee;
-  --accent: #d9366f; --accent-ink: #ffffff; --accent-soft: #fbe3ec; --night: #1b1430; --night-ink: #f4f0fb; --night-2: #b6aecb;
-  --st-open: #8a83a0; --st-wish: #c07a12; --st-learn: #2f6fd6; --st-done: #16895d; --danger: #c93838;
-  --shadow: 0 1px 2px rgba(27,20,48,.06), 0 10px 30px rgba(27,20,48,.10);
-  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
-  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* EzDance: Navy-Flächen, Cyan = Handlung/Fortschritt, Pink = Gelerntes/Favoriten, Amber = Gamification */
+  --bg: #0b1530; --surface: #142247; --surface-2: #1e3160; --ink: #eef3ff; --ink-2: #a9b6d6; --line: #2b3f72;
+  --accent: #3fd8e8; --accent-ink: #0b1530; --accent-soft: #163a5c; --night: #142247; --night-ink: #eef3ff; --night-2: #a9b6d6;
+  --st-open: #8796bd; --st-wish: #ffb547; --st-learn: #3fd8e8; --st-done: #ff5fa2; --on-st: #0b1530; --danger: #ff7a7a;
+  --pink: #ff5fa2; --amber: #ffb547;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.4);
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Sora", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --nav-h: 64px; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px);
-  color-scheme: light;
+  color-scheme: dark;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #120d1f; --surface: #1c1530; --surface-2: #271e3f; --ink: #f1edf9; --ink-2: #a79fbd; --line: #33294e;
-  --accent: #ff5c93; --accent-ink: #1b0c14; --accent-soft: #3a1a2c; --night: #0c0816;
-  --st-open: #9d96b4; --st-wish: #f0a83a; --st-learn: #6ea2ff; --st-done: #3fd096; --danger: #ff6b6b;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.4); color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --bg: #120d1f; --surface: #1c1530; --surface-2: #271e3f; --ink: #f1edf9; --ink-2: #a79fbd; --line: #33294e;
-  --accent: #ff5c93; --accent-ink: #1b0c14; --accent-soft: #3a1a2c; --night: #0c0816;
-  --st-open: #9d96b4; --st-wish: #f0a83a; --st-learn: #6ea2ff; --st-done: #3fd096; --danger: #ff6b6b;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.4); color-scheme: dark;
+:root[data-theme="light"] {
+  --bg: #f3f6fc; --surface: #ffffff; --surface-2: #e6ecf7; --ink: #0b1530; --ink-2: #4a5878; --line: #d5ddee;
+  --accent: #0a7f8c; --accent-ink: #ffffff; --accent-soft: #dff4f7; --night: #0b1530;
+  --st-open: #6f7d9e; --st-wish: #a86400; --st-learn: #0a7f8c; --st-done: #c81e6a; --on-st: #ffffff; --danger: #c93838;
+  --pink: #c81e6a; --amber: #a86400;
+  --shadow: 0 1px 2px rgba(11,21,48,.06), 0 10px 30px rgba(11,21,48,.10); color-scheme: light;
 }
 *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; }
@@ -58,7 +56,7 @@ button { cursor: pointer; }
 .top .wrap { display: flex; align-items: center; gap: 10px; height: 56px; }
 .brand { margin-right: auto; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .brand h1 { font: 800 1.35rem/1 var(--f-display); margin: 0; letter-spacing: -.02em; }
-.brand h1 span { color: #ff5c93; }
+.brand h1 span { color: #ff5fa2; }
 .sync { font: 500 .64rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--night-2); display: inline-flex; align-items: center; gap: 5px; }
 .sync i { width: 7px; height: 7px; border-radius: 50%; background: #3fd096; }
 .sync.pending i { background: #f0a83a; }
@@ -67,13 +65,16 @@ button { cursor: pointer; }
 .toptabs { display: none; gap: 4px; }
 .toptabs button { border: 0; background: transparent; color: var(--night-2); padding: 8px 14px; border-radius: 10px; font-weight: 600; }
 .toptabs button.on { color: var(--night-ink); background: rgba(255,255,255,.1); }
+.toptabs a { color: var(--night-2); padding: 8px 14px; border-radius: 10px; font-weight: 600; text-decoration: none; }
+.toptabs a:hover { color: var(--night-ink); }
 
 /* Bottom nav */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: var(--sab); }
 .nav .wrap { display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; height: var(--nav-h); align-items: center; }
 .nav button { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .68rem; font-weight: 600; color: var(--ink-2); height: 100%; }
 .nav button.on { color: var(--accent); }
-.nav .fab { width: 56px; height: 56px; margin: -22px auto 0; border-radius: 18px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 20px rgba(217,54,111,.4); }
+.nav a.navlink { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .68rem; font-weight: 600; color: var(--ink-2); height: 100%; text-decoration: none; }
+.nav .fab { width: 56px; height: 56px; margin: -22px auto 0; border-radius: 18px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 22px rgba(63,216,232,.35); }
 .nav .fab .icon { width: 26px; height: 26px; }
 main { padding-bottom: calc(var(--nav-h) + var(--sab) + 24px); }
 .desk-add { display: none !important; }
@@ -85,11 +86,11 @@ main { padding-bottom: calc(var(--nav-h) + var(--sab) + 24px); }
 }
 
 /* Buttons & fields */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); background: var(--surface); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: .92rem; white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid var(--line); background: var(--surface); padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: .92rem; white-space: nowrap; }
 .btn:hover { border-color: var(--ink-2); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.block { width: 100%; }
-.btn.sm { min-height: 36px; padding: 6px 12px; font-size: .84rem; border-radius: 10px; }
+.btn.sm { min-height: 36px; padding: 6px 14px; font-size: .84rem; border-radius: 999px; }
 .btn.danger { color: var(--danger); }
 .btn.ghost { background: transparent; border-color: transparent; }
 .btn[disabled] { opacity: .6; cursor: default; }
@@ -141,7 +142,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .tile .l { font-size: .7rem; color: var(--night-2); display: flex; align-items: center; gap: 5px; margin-top: 6px; line-height: 1.2; }
 .tile .l i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .count { font: 500 .66rem/1 var(--f-mono); letter-spacing: .2em; color: var(--night-2); }
-.count b { color: #ff5c93; font-weight: 500; }
+.count b { color: #3fd8e8; font-weight: 500; }
 @media (min-width: 760px) { .hero .wrap { grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.3fr); } .ring { width: 112px; height: 112px; } .tiles { grid-column: auto; } }
 
 .hlist { display: grid; gap: 10px; }
@@ -206,8 +207,8 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .status button { border: 0; background: transparent; min-height: 44px; padding: 6px 2px; font-size: .72rem; font-weight: 600; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-left: 1px solid var(--line); }
 .status button:first-child { border-left: 0; }
 .status button i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: .35; }
-.status button.on { color: #fff; }
-.status button.on i { background: #fff; opacity: 1; }
+.status button.on { color: var(--on-st); }
+.status button.on i { background: var(--on-st); opacity: 1; }
 .status button.on[data-s="offen"] { background: var(--st-open); }
 .status button.on[data-s="wunsch"] { background: var(--st-wish); }
 .status button.on[data-s="lernen"] { background: var(--st-learn); }
@@ -287,6 +288,14 @@ details.more > .form { margin-top: 14px; }
 .player.mirror iframe, .player.mirror video { transform: scaleX(-1); }
 .player .ph { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; text-align: center; padding: 20px; }
 .ptools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.ptools .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+.loopbox { margin-top: 12px; display: grid; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+.loopbox .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.loopbox output { font: 500 .82rem var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+.loopbar { position: relative; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.loopbar i { position: absolute; top: 0; bottom: 0; background: var(--accent); opacity: .55; }
+.loopbar b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
+.loopon { box-shadow: 0 0 0 2px var(--accent) inset; }
 .links { display: grid; gap: 8px; margin-top: 12px; }
 .links a { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: .88rem; min-height: 44px; }
 .links a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -303,7 +312,7 @@ details.more > .form { margin-top: 14px; }
 .auth { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; background: var(--night); color: var(--night-ink); }
 .auth-hero { padding-top: calc(var(--sat) + 48px); padding-bottom: 32px; }
 .auth-hero h1 { font: 800 2.6rem/1 var(--f-display); margin: 0 0 12px; letter-spacing: -.03em; }
-.auth-hero h1 span { color: #ff5c93; }
+.auth-hero h1 span { color: #ff5fa2; }
 .auth-hero p { color: var(--night-2); margin: 0 0 22px; max-width: 34ch; }
 .auth-card { background: var(--bg); color: var(--ink); border-radius: 26px 26px 0 0; padding-top: 24px; padding-bottom: calc(var(--sab) + 24px); }
 .auth-card form { display: grid; gap: 12px; max-width: 420px; margin: 0 auto; }
@@ -344,6 +353,7 @@ details.more > .form { margin-top: 14px; }
   <symbol id="i-yt" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="m10 9 5 3-5 3z" fill="var(--bg)"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v3H9z" fill="currentColor"/></symbol>
 </svg>
 
@@ -380,7 +390,7 @@ details.more > .form { margin-top: 14px; }
     <div class="wrap">
       <div class="brand"><h1>Bachata<span>Lab</span></h1><span class="sync" id="sync" title="Synchronisierung"><i></i><span>Sync</span></span></div>
       <nav class="toptabs" aria-label="Bereiche">
-        <button data-tab="home">Lernen</button><button data-tab="lib">Bibliothek</button><button data-tab="board">Board</button>
+        <button data-tab="home">Lernen</button><button data-tab="lib">Bibliothek</button><button data-tab="board">Board</button><a class="musiclink" href="../" hidden>Musik</a>
       </nav>
       <button class="btn primary sm desk-add" data-add>Tutorial hinzufügen</button>
       <button class="hbtn" id="menuBtn" aria-label="Konto und Einstellungen"><svg class="icon"><use href="#i-user"/></svg></button>
@@ -418,6 +428,7 @@ details.more > .form { margin-top: 14px; }
       <button class="fab" data-add aria-label="Tutorial hinzufügen"><svg class="icon"><use href="#i-plus"/></svg></button>
       <button data-tab="board"><svg class="icon"><use href="#i-board"/></svg>Board</button>
       <button id="navMenu"><svg class="icon"><use href="#i-user"/></svg>Konto</button>
+      <a class="musiclink navlink" href="../" hidden><svg class="icon"><use href="#i-music"/></svg>Musik</a>
     </div>
   </nav>
 </div>
@@ -598,7 +609,7 @@ const haptic = () => { try { navigator.vibrate && navigator.vibrate(8); } catch 
 const stLabel = (id) => STATUS.find((s) => s.id === id).label;
 const stColor = (id) => STATUS.find((s) => s.id === id).color;
 
-const blank = () => ({ id: uuid(), title: "", style: "Sensual", category: "Grundschritte", level: 2, role: "Beide", duration: null, teacher: "", counts: "", tags: [], notes: "", links: [], videoPath: null, videoBytes: 0, status: "offen", confidence: 0, favorite: false, practiceCount: 0, lastPracticed: null, example: false, createdAt: Date.now() });
+const blank = () => ({ id: uuid(), title: "", style: "Sensual", category: "Grundschritte", level: 2, role: "Beide", duration: null, teacher: "", counts: "", tags: [], notes: "", links: [], videoPath: null, videoBytes: 0, loopStart: null, loopEnd: null, status: "offen", confidence: 0, favorite: false, practiceCount: 0, lastPracticed: null, example: false, createdAt: Date.now() });
 
 function parseUrl(raw) {
   const url = String(raw || "").trim();
@@ -674,14 +685,14 @@ const pendKey = () => `bachatalab.pending.${user.id}`;
 const toRow = (it) => ({
   id: it.id, title: it.title.slice(0, 200), style: it.style, category: it.category, level: it.level, role: it.role,
   duration: it.duration, teacher: it.teacher, counts: it.counts, tags: it.tags, notes: it.notes, links: it.links,
-  video_path: it.videoPath, video_bytes: it.videoBytes || 0, status: it.status, confidence: it.confidence, favorite: it.favorite,
+  video_path: it.videoPath, video_bytes: it.videoBytes || 0, loop_start: it.loopStart ?? null, loop_end: it.loopEnd ?? null, status: it.status, confidence: it.confidence, favorite: it.favorite,
   practice_count: it.practiceCount, last_practiced: it.lastPracticed ? new Date(it.lastPracticed).toISOString() : null,
   example: it.example, created_at: new Date(it.createdAt).toISOString(),
 });
 const fromRow = (r) => ({
   id: r.id, title: r.title, style: r.style, category: r.category, level: r.level, role: r.role, duration: r.duration,
   teacher: r.teacher || "", counts: r.counts || "", tags: r.tags || [], notes: r.notes || "", links: r.links || [],
-  videoPath: r.video_path, videoBytes: r.video_bytes || 0, status: r.status, confidence: r.confidence || 0, favorite: !!r.favorite,
+  videoPath: r.video_path, videoBytes: r.video_bytes || 0, loopStart: r.loop_start ?? null, loopEnd: r.loop_end ?? null, status: r.status, confidence: r.confidence || 0, favorite: !!r.favorite,
   practiceCount: r.practice_count || 0, lastPracticed: r.last_practiced ? Date.parse(r.last_practiced) : null,
   example: !!r.example, createdAt: Date.parse(r.created_at),
 });
@@ -1068,7 +1079,7 @@ async function openDetail(id) {
   const vm = links.find((l) => l.type === "vimeo" && l.id);
   let player;
   if (it.videoPath) player = `<div class="player" id="pl"><video id="vid" controls playsinline preload="metadata"></video><div class="ph" id="vidLoad">Video wird geladen …</div></div>`;
-  else if (yt) player = `<div class="player${yt.vertical ? " tall" : ""}" id="pl"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?rel=0&playsinline=1${yt.start ? "&start=" + yt.start : ""}" title="${esc(it.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+  else if (yt) player = `<div class="player${yt.vertical ? " tall" : ""}" id="pl"><div id="ytp"></div></div>`;
   else if (vm) player = `<div class="player" id="pl"><iframe src="https://player.vimeo.com/video/${encodeURIComponent(vm.id)}?playsinline=1" title="${esc(it.title)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>`;
   else { const hue = CAT_HUE[it.category] ?? 300; player = `<div class="player" style="background:linear-gradient(135deg, hsl(${hue} 62% 40%), hsl(${(hue + 40) % 360} 55% 22%))"><div class="ph"><div><div style="font:700 1.15rem var(--f-display);margin-bottom:6px">${links.length ? "Video auf externer Seite" : "Noch kein Video verknüpft"}</div><div style="opacity:.85;font-size:.88rem">${links.length ? "Instagram, TikTok und ezdance lassen sich nicht einbetten. Öffne den Link unten." : "Such unten ein passendes Tutorial und füge den Link über „Bearbeiten“ hinzu."}</div></div></div></div>`; }
   const ytSearch = `https://www.youtube.com/results?search_query=${encodeURIComponent("bachata " + it.style + " " + it.title + " tutorial")}`;
@@ -1076,7 +1087,18 @@ async function openDetail(id) {
     <div class="detail">
       <div style="min-width:0">
         ${player}
-        ${(it.videoPath || yt || vm) ? `<div class="ptools"><button class="btn sm" id="mirrorBtn" aria-pressed="false">Spiegeln</button>${it.videoPath ? [0.5, 0.75, 1].map((r) => `<button class="btn sm${r === 1 ? " primary" : ""}" data-rate="${r}">${String(r).replace(".", ",")}×</button>`).join("") : `<span class="hint">Tempo im Player über ⚙ einstellen</span>`}</div>` : ""}
+        ${(it.videoPath || yt || vm) ? `<div class="ptools"><button class="btn sm" id="mirrorBtn" aria-pressed="false">Spiegeln</button>${(it.videoPath || yt) ? `<span class="sep"></span>` + [0.5, 0.75, 1].map((r) => `<button class="btn sm${r === 1 ? " primary" : ""}" data-rate="${r}" disabled>${String(r).replace(".", ",")}×</button>`).join("") : `<span class="hint">Tempo im Player über ⚙ einstellen</span>`}</div>` : ""}
+        ${(it.videoPath || yt) ? `<div class="loopbox" id="loopBox">
+          <div class="lbl">Übungsschleife <output id="loopOut"></output></div>
+          <div class="loopbar" aria-hidden="true"><i id="loopSpan"></i><b id="loopHead"></b></div>
+          <div class="row">
+            <button class="btn sm" id="setA" disabled>Start hier</button>
+            <button class="btn sm" id="setB" disabled>Ende hier</button>
+            <button class="btn sm primary" id="loopTgl" aria-pressed="false" disabled>Schleife abspielen</button>
+            <button class="link" id="loopClr" type="button">Zurücksetzen</button>
+          </div>
+          <div class="hint" id="loopHint">Spiel bis zum Anfang der Stelle und tippe „Start hier“, am Ende „Ende hier“. Die Stelle wird bei der Figur gespeichert.</div>
+        </div>` : ""}
         <div class="links">
           ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${icon(l.type === "youtube" ? "i-yt" : "i-link")}<span>${esc(SOURCES[l.type] || l.host)} · ${esc(l.url.replace(/^https?:\/\/(www\.)?/, ""))}</span></a>`).join("")}
           <a href="${ytSearch}" target="_blank" rel="noopener">${icon("i-search")}<span>Passende Tutorials auf YouTube suchen</span></a>
@@ -1120,16 +1142,78 @@ async function openDetail(id) {
   if (!dlg.open) dlg.showModal();
   $("#dBody").scrollTop = 0;
   if (it.videoPath) {
-    $$("[data-rate]").forEach((b) => b.addEventListener("click", () => { $("#vid").playbackRate = +b.dataset.rate; $$("[data-rate]").forEach((x) => x.classList.toggle("primary", x === b)); }));
+    const v = $("#vid");
+    setupPractice(it, { time: () => v.currentTime, seek: (t) => { v.currentTime = t; }, play: () => v.play().catch(() => {}), rate: (r) => { v.playbackRate = r; }, duration: () => v.duration || 0 });
     const { data, error } = await sb.storage.from(BUCKET).createSignedUrl(it.videoPath, 3600);
     if (detailId !== id) return;
     const ld = $("#vidLoad");
     if (error || !data) { if (ld) ld.textContent = "Video konnte nicht geladen werden."; return; }
-    const v = $("#vid"); if (v) { v.src = data.signedUrl; v.addEventListener("loadeddata", () => ld && ld.remove(), { once: true }); }
+    v.src = data.signedUrl; v.addEventListener("loadeddata", () => ld && ld.remove(), { once: true });
+  } else if (yt) {
+    const plain = () => { const el = $("#ytp"); if (el) el.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?rel=0&playsinline=1${yt.start ? "&start=" + yt.start : ""}" title="${esc(it.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      const h = $("#loopHint"); if (h) h.textContent = "Tempo und Übungsschleife sind gerade nicht verfügbar, weil der YouTube-Player nicht geladen werden konnte."; };
+    const ok = await loadYT();
+    if (detailId !== id || !$("#ytp")) return;
+    if (!ok) { plain(); return; }
+    ytPlayer = new YT.Player("ytp", {
+      host: "https://www.youtube-nocookie.com", videoId: yt.id,
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1, start: Math.floor(it.loopStart ?? yt.start ?? 0) },
+      events: { onReady: () => { if (detailId !== id) return; const pl = ytPlayer;
+        setupPractice(it, { time: () => pl.getCurrentTime() || 0, seek: (t) => pl.seekTo(t, true), play: () => pl.playVideo(), rate: (r) => pl.setPlaybackRate(r), duration: () => pl.getDuration() || 0 }); } },
+    });
+    const f = $("#pl iframe"); if (f) f.title = it.title;
   }
+}
+
+/* ---------- Üben: Tempo und Übungsschleife (eigene Videos und YouTube) ---------- */
+let ytPlayer = null, ytLoading = null, loopTimer = null;
+function loadYT() {
+  if (window.YT && window.YT.Player) return Promise.resolve(true);
+  if (!ytLoading) ytLoading = new Promise((res) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (prev) prev(); res(true); };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.async = true;
+    sc.onerror = () => { ytLoading = null; res(false); };
+    document.head.appendChild(sc);
+    setTimeout(() => res(!!(window.YT && window.YT.Player)), 8000);
+  });
+  return ytLoading;
+}
+function setupPractice(it, P) {
+  let on = false;
+  const A = () => it.loopStart, B = () => it.loopEnd;
+  const valid = () => A() != null && B() != null && B() > A() + 0.4;
+  const paint = () => {
+    const out = $("#loopOut"); if (!out) return;
+    out.textContent = A() == null && B() == null ? "noch keine Stelle" : `${A() != null ? fmtTime(A()) : "?"} – ${B() != null ? fmtTime(B()) : "?"}`;
+    const d = P.duration(), span = $("#loopSpan");
+    if (span) { if (d && valid()) { span.style.left = (A() / d) * 100 + "%"; span.style.width = ((B() - A()) / d) * 100 + "%"; } else span.style.width = "0"; }
+    const t = $("#loopTgl"); t.disabled = !valid(); t.setAttribute("aria-pressed", on); t.textContent = on ? "Schleife stoppen" : "Schleife abspielen";
+    $("#loopBox").classList.toggle("loopon", on);
+  };
+  const save = () => { persist(it); paint(); };
+  $$("[data-rate]").forEach((b) => { b.disabled = false; b.addEventListener("click", () => { P.rate(+b.dataset.rate); $$("[data-rate]").forEach((x) => x.classList.toggle("primary", x === b)); }); });
+  $("#setA").disabled = $("#setB").disabled = false;
+  $("#setA").addEventListener("click", () => { it.loopStart = Math.round(P.time() * 10) / 10; if (it.loopEnd != null && it.loopEnd <= it.loopStart + 0.4) it.loopEnd = null; haptic(); save(); toast(`Start bei ${fmtTime(it.loopStart)}`); });
+  $("#setB").addEventListener("click", () => {
+    const t = Math.round(P.time() * 10) / 10;
+    if (it.loopStart != null && t <= it.loopStart + 0.4) { toast("Das Ende muss nach dem Start liegen"); return; }
+    it.loopEnd = t; haptic(); save(); toast(`Ende bei ${fmtTime(t)}`);
+  });
+  $("#loopTgl").addEventListener("click", () => { if (!valid()) return; on = !on; if (on) { P.seek(A()); P.play(); } paint(); });
+  $("#loopClr").addEventListener("click", () => { on = false; it.loopStart = it.loopEnd = null; save(); });
+  clearInterval(loopTimer);
+  loopTimer = setInterval(() => {
+    const t = P.time(), d = P.duration(), head = $("#loopHead");
+    if (head && d) head.style.left = Math.min(100, (t / d) * 100) + "%";
+    if (on && valid() && (t >= B() || t < A() - 1)) P.seek(A());
+  }, 200);
+  paint();
 }
 $("#detailDlg").addEventListener("close", () => {
   detailId = null;
+  clearInterval(loopTimer); loopTimer = null;
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch {} ytPlayer = null; }
   const f = $("#dBody iframe"); if (f) f.src = "about:blank";
   const v = $("#vid"); if (v) { v.pause(); v.removeAttribute("src"); }
   const n = $("#dNotes"); if (n) { clearTimeout(openDetail._n); }
@@ -1416,7 +1500,7 @@ const openMenu = () => {
 $("#menuBtn").addEventListener("click", openMenu);
 $("#navMenu").addEventListener("click", openMenu);
 $("#themeBtn").addEventListener("click", () => {
-  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const cur = document.documentElement.dataset.theme || "dark";   // EzDance ist dunkel; Hell nur auf ausdrücklichen Wunsch
   const next = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = next; prefs.theme = next; savePrefs();
 });
 $("#syncBtn").addEventListener("click", async () => { $("#menuDlg").close(); await flush(); await pull(); toast(Object.keys(pending.up).length ? "Noch nicht alles gespeichert. Versuche es gleich nochmal." : "Alles synchronisiert"); });
@@ -1465,6 +1549,12 @@ function removeExamples() {
 }
 $("#loadExamplesBtn").addEventListener("click", loadExamples);
 $("#removeExamplesBtn").addEventListener("click", removeExamples);
+
+// Zusammen mit Bachata Musicality ausgeliefert (unter /lab/): Tab "Musik" statt "Konto" in der unteren Leiste
+if (/\/lab(\/|$)/.test(location.pathname)) {
+  $$(".musiclink").forEach((a) => (a.hidden = false));
+  $("#navMenu").hidden = true;
+}
 
 renderFilterChips();
 })();
