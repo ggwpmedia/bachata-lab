@@ -141,6 +141,17 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .tile .n { font: 800 1.4rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .tile .l { font-size: .7rem; color: var(--night-2); display: flex; align-items: center; gap: 5px; margin-top: 6px; line-height: 1.2; }
 .tile .l i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.streak { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: rgba(255,181,71,.10); border: 1px solid rgba(255,181,71,.35); border-radius: 16px; padding: 10px 14px; }
+.streak .flame { width: 34px; height: 34px; color: var(--amber); flex: none; }
+.streak .big { font: 800 1.35rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.streak .txt { min-width: 0; flex: 1 1 170px; font-size: .78rem; color: var(--night-2); line-height: 1.3; }
+.streak .txt b { display: block; color: var(--night-ink); font-size: .9rem; }
+.week { display: grid; grid-template-columns: repeat(7, 26px); gap: 6px; flex: none; margin-left: auto; }
+@media (max-width: 520px) { .week { margin-left: 48px; } }
+.week span { display: grid; place-items: center; height: 26px; border-radius: 50%; font: 600 .62rem var(--f-body); color: var(--night-2); border: 1px solid rgba(255,255,255,.14); }
+.week span.on { background: var(--amber); color: #0b1530; border-color: var(--amber); }
+.week span.today { outline: 2px solid var(--night-ink); outline-offset: 1px; }
+
 .count { font: 500 .66rem/1 var(--f-mono); letter-spacing: .2em; color: var(--night-2); }
 .count b { color: #3fd8e8; font-weight: 500; }
 @media (min-width: 760px) { .hero .wrap { grid-template-columns: 112px minmax(0, 1fr) minmax(0, 1.3fr); } .ring { width: 112px; height: 112px; } .tiles { grid-column: auto; } }
@@ -354,6 +365,7 @@ details.more > .form { margin-top: 14px; }
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1.1-3.8 2.4-5 .1 1.6.8 2.8 2.1 3.4C11 8.6 11.2 5 12 2z" fill="currentColor"/></symbol>
   <symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v3H9z" fill="currentColor"/></symbol>
 </svg>
 
@@ -572,6 +584,7 @@ details.more > .form { margin-top: 14px; }
 const SUPABASE_URL = "https://edmpvivauylsycnfdosj.supabase.co";
 const SUPABASE_KEY = "sb_publishable__0CkV_VOMv4O-AveRdZKKw_5rhQ-ql-";
 const TABLE = "bachata_tutorials";
+const LOG = "bachata_practice";
 const BUCKET = "bachata-videos";
 const MAX_UPLOAD = 48 * 1048576;  // Bucket-Limit 50 MB, etwas Puffer
 const AUDIO_BPS = 96000;
@@ -702,7 +715,11 @@ function setSync(state) {
   el.className = "sync" + (state === "ok" ? "" : " " + state);
   el.querySelector("span").textContent = state === "ok" ? "Sync" : state === "pending" ? "Speichert" : "Offline";
 }
-function cacheSave() { if (user) { ls.set(cacheKey(), items); ls.set(pendKey(), pending); } }
+let logDays = [];   // Übungstage als YYYY-MM-DD (lokale Zeit), neueste zuerst
+const logKey = () => `bachatalab.log.${user.id}`;
+const dayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+function addLogDay(ts) { const k = dayKey(ts); if (!logDays.includes(k)) { logDays.push(k); logDays.sort().reverse(); } }
+function cacheSave() { if (user) { ls.set(cacheKey(), items); ls.set(pendKey(), pending); ls.set(logKey(), logDays); } }
 function persist(it) { pending.up[it.id] = true; cacheSave(); flush(); }
 function removeItem(id) { items = items.filter((x) => x.id !== id); delete pending.up[id]; pending.del[id] = true; cacheSave(); flush(); }
 
@@ -711,8 +728,9 @@ async function flush() {
   if (!user || !sb) return;
   if (flushing) { flushAgain = true; return; }
   flushing = true;
-  const ups = Object.keys(pending.up), dels = Object.keys(pending.del);
-  if (!ups.length && !dels.length) { setSync("ok"); flushing = false; return; }
+  pending.log = pending.log || [];
+  const ups = Object.keys(pending.up), dels = Object.keys(pending.del), logs = pending.log.slice();
+  if (!ups.length && !dels.length && !logs.length) { setSync("ok"); flushing = false; return; }
   setSync("pending");
   try {
     if (ups.length) {
@@ -723,6 +741,11 @@ async function flush() {
     if (dels.length) {
       const { error } = await sb.from(TABLE).delete().in("id", dels); if (error) throw error;
       dels.forEach((id) => delete pending.del[id]);
+    }
+    if (logs.length) {
+      const rows = logs.map((l) => ({ id: l.id, tutorial_id: items.some((x) => x.id === l.tutorial_id) ? l.tutorial_id : null, practiced_at: l.practiced_at }));
+      const { error } = await sb.from(LOG).upsert(rows); if (error) throw error;
+      const done = new Set(logs.map((l) => l.id)); pending.log = pending.log.filter((l) => !done.has(l.id));
     }
     cacheSave(); setSync(Object.keys(pending.up).length ? "pending" : "ok");
   } catch (e) {
@@ -743,7 +766,13 @@ async function pull() {
     // Lokale, noch nicht hochgeladene Änderungen haben Vorrang
     const merged = data.map(fromRow).filter((r) => !pending.del[r.id]).map((r) => (pending.up[r.id] && local.get(r.id)) || r);
     Object.keys(pending.up).forEach((id) => { if (!merged.some((m) => m.id === id) && local.get(id)) merged.unshift(local.get(id)); });
-    items = merged; loaded = true; cacheSave(); render(); flush();
+    items = merged; loaded = true;
+    try {
+      const since = new Date(Date.now() - 400 * 86400000).toISOString();
+      const lg = await sb.from(LOG).select("practiced_at").gte("practiced_at", since).order("practiced_at", { ascending: false }).limit(5000);
+      if (!lg.error && lg.data) { logDays = []; lg.data.forEach((r) => addLogDay(Date.parse(r.practiced_at))); (pending.log || []).forEach((l) => addLogDay(Date.parse(l.practiced_at))); }
+    } catch {}
+    cacheSave(); render(); flush();
   } catch (e) {
     console.warn("Laden fehlgeschlagen", e); setSync("offline");
     if (!loaded) { loaded = true; render(); toast("Keine Verbindung. Zeige den zuletzt gespeicherten Stand."); }
@@ -813,7 +842,7 @@ $("#newPwForm").addEventListener("submit", async (e) => {
 function startApp(u) {
   if (user && user.id === u.id) return;
   user = u;
-  items = ls.get(cacheKey(), []); pending = ls.get(pendKey(), { up: {}, del: {} }); loaded = items.length > 0;
+  items = ls.get(cacheKey(), []); pending = ls.get(pendKey(), { up: {}, del: {}, log: [] }); pending.log = pending.log || []; logDays = ls.get(logKey(), []); loaded = items.length > 0;
   $("#authView").hidden = true; $("#appView").hidden = false;
   $("#whoAmI").textContent = "Angemeldet als " + (u.email || "");
   showTab((location.hash || "").replace("#", "") || "home");
@@ -979,6 +1008,7 @@ function renderHome() {
       <div class="ring" aria-hidden="true"><svg width="100%" height="100%" viewBox="0 0 96 96"><circle cx="48" cy="48" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="9"/>${segs}</svg><div class="pct"><div><b>${pct}%</b><small>kann ich</small></div></div></div>
       <div><h2>${headline}</h2><p>${total} Tutorials · ${cnt.kann} sitzen · ${items.reduce((s, i) => s + i.practiceCount, 0)}× geübt</p></div>
       <div class="tiles">${STATUS.map((s) => `<button class="tile" data-goto="${s.id}"><div class="n">${cnt[s.id]}</div><div class="l"><i style="background:${s.color}"></i>${s.label}</div></button>`).join("")}</div>
+      ${total ? streakHTML() : ""}
     </div></div>
     <div class="gut"><div class="wrap">
       ${!total ? `<div style="margin-top:20px">${emptyState()}</div>` : `
@@ -1041,11 +1071,36 @@ function setStatus(id, s) {
   if (s === "lernen" && !it.lastPracticed) it.lastPracticed = Date.now();
   haptic(); persist(it); render(); toast(`${it.title}: ${stLabel(s)}`);
 }
+function streakInfo() {
+  const set = new Set(logDays), today = new Date(); today.setHours(12, 0, 0, 0);
+  const back = (n) => dayKey(today.getTime() - n * 86400000);
+  let start = set.has(back(0)) ? 0 : 1, current = 0;
+  while (set.has(back(start + current))) current++;
+  if (start === 1 && current === 0) start = 0;
+  const sorted = [...set].sort(); let best = 0, run = 0, prev = null;
+  sorted.forEach((k) => { const t = Date.parse(k + "T12:00:00"); run = prev != null && Math.round((t - prev) / 86400000) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
+  const dow = (today.getDay() + 6) % 7;   // Montag = 0
+  const week = Array.from({ length: 7 }, (_, i) => { const k = back(dow - i); return { k, on: set.has(k), today: i === dow, label: "MDMDFSS"[i] }; });
+  return { current, best, todayDone: set.has(back(0)), week, weekCount: week.filter((d) => d.on).length };
+}
+function streakHTML() {
+  const st = streakInfo();
+  const line = st.current === 0 ? (logDays.length ? "Heute üben und eine neue Serie starten." : "Tippe bei einer Figur auf ✓, wenn du sie geübt hast.")
+    : st.todayDone ? `Heute schon geübt. Bestwert: ${st.best} ${st.best === 1 ? "Tag" : "Tage"}.` : "Heute noch üben, damit die Serie hält.";
+  return `<div class="streak"><svg class="flame" aria-hidden="true"><use href="#i-flame"/></svg>
+    <div class="txt"><b><span class="big">${st.current}</span> ${st.current === 1 ? "Tag" : "Tage"} in Folge</b>${line}</div>
+    <div class="week" aria-label="Diese Woche: an ${st.weekCount} von 7 Tagen geübt">${st.week.map((d) => `<span class="${d.on ? "on" : ""}${d.today ? " today" : ""}" title="${d.k}">${d.label}</span>`).join("")}</div></div>`;
+}
 function practice(id) {
   const it = byId(id); if (!it) return;
-  it.practiceCount += 1; it.lastPracticed = Date.now();
+  const now = Date.now(), wasToday = logDays.includes(dayKey(now));
+  it.practiceCount += 1; it.lastPracticed = now;
   if (it.status === "offen" || it.status === "wunsch") it.status = "lernen";
-  haptic(); persist(it); render(); toast(`${it.title}: ${it.practiceCount}× geübt`);
+  pending.log = pending.log || []; pending.log.push({ id: uuid(), tutorial_id: it.id, practiced_at: new Date(now).toISOString() });
+  addLogDay(now);
+  haptic(); persist(it); render();
+  const st = streakInfo();
+  toast(!wasToday && st.current > 1 ? `${st.current} Tage in Folge geübt!` : `${it.title}: ${it.practiceCount}× geübt`);
 }
 document.addEventListener("click", (e) => {
   const t = e.target;
