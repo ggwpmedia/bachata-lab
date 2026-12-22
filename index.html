@@ -151,6 +151,17 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .week span { display: grid; place-items: center; height: 26px; border-radius: 50%; font: 600 .62rem var(--f-body); color: var(--night-2); border: 1px solid rgba(255,255,255,.14); }
 .week span.on { background: var(--amber); color: #0b1530; border-color: var(--amber); }
 .week span.today { outline: 2px solid var(--night-ink); outline-offset: 1px; }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.badge { display: grid; gap: 6px; justify-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; min-width: 0; }
+.badge .medal { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-2); }
+.badge .medal .icon { width: 20px; height: 20px; }
+.badge b { font: 700 .9rem/1.25 var(--f-display); }
+.badge small { font-size: .74rem; color: var(--ink-2); line-height: 1.35; }
+.badge .bprog { width: 100%; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.badge .bprog i { display: block; height: 100%; background: var(--amber); }
+.badge.got { border-color: var(--amber); }
+.badge.got .medal { background: var(--amber); color: #0b1530; }
+.badge:not(.got) b { color: var(--ink-2); }
 
 .count { font: 500 .66rem/1 var(--f-mono); letter-spacing: .2em; color: var(--night-2); }
 .count b { color: #3fd8e8; font-weight: 500; }
@@ -365,6 +376,7 @@ details.more > .form { margin-top: 14px; }
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="14" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 9.2 6 3h4l2 4 2-4h4l-2.5 6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 11.2.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill="currentColor"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1.1-3.8 2.4-5 .1 1.6.8 2.8 2.1 3.4C11 8.6 11.2 5 12 2z" fill="currentColor"/></symbol>
   <symbol id="i-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4h6v3H9z" fill="currentColor"/></symbol>
 </svg>
@@ -845,6 +857,7 @@ function startApp(u) {
   items = ls.get(cacheKey(), []); pending = ls.get(pendKey(), { up: {}, del: {}, log: [] }); pending.log = pending.log || []; logDays = ls.get(logKey(), []); loaded = items.length > 0;
   $("#authView").hidden = true; $("#appView").hidden = false;
   $("#whoAmI").textContent = "Angemeldet als " + (u.email || "");
+  badgeSeen = null;
   showTab((location.hash || "").replace("#", "") || "home");
   pull();
   if (sharedUrl) { const s = sharedUrl; sharedUrl = null; openEdit(); $("#fLink1").value = s; detect(); }
@@ -983,6 +996,7 @@ const miniHTML = (it, sub) => `<article class="mini">${thumbHTML(it, true)}<div 
 function render() {
   if (!user) return;
   if (tab === "home") renderHome(); else if (tab === "lib") renderLib(); else renderBoard();
+  checkBadges();
 }
 const legacyCount = () => { const l = ls.get("bachatalab.v1", null); return Array.isArray(l) ? l.filter((x) => !x.example).length : 0; };
 function emptyState() {
@@ -1019,7 +1033,8 @@ function renderHome() {
       ${stale.length ? `<div class="sec-head"><h2 class="sec">Mal wieder auffrischen</h2></div><div class="hlist">${stale.slice(0, 4).map((i) => miniHTML(i, `Zuletzt geübt ${relDays(i.lastPracticed)}`)).join("")}</div>` : ""}
       <div class="sec-head"><h2 class="sec">Fortschritt nach Kategorie</h2></div>
       <div class="catgrid">${usedCats.map((c) => { const inC = items.filter((i) => i.category === c), n = inC.length, k = inC.filter((i) => i.status === "kann").length, l = inC.filter((i) => i.status === "lernen").length, w = inC.filter((i) => i.status === "wunsch").length;
-        return `<div class="cat-bar"><div class="row"><span>${esc(c)}</span><span>${k}/${n}</span></div><div class="track"><i style="width:${(k / n) * 100}%;background:var(--st-done)"></i><i style="width:${(l / n) * 100}%;background:var(--st-learn)"></i><i style="width:${(w / n) * 100}%;background:var(--st-wish)"></i></div></div>`; }).join("")}</div>`}
+        return `<div class="cat-bar"><div class="row"><span>${esc(c)}</span><span>${k}/${n}</span></div><div class="track"><i style="width:${(k / n) * 100}%;background:var(--st-done)"></i><i style="width:${(l / n) * 100}%;background:var(--st-learn)"></i><i style="width:${(w / n) * 100}%;background:var(--st-wish)"></i></div></div>`; }).join("")}</div>
+      ${badgesHTML()}`}
     </div></div>`;
 }
 
@@ -1082,6 +1097,60 @@ function streakInfo() {
   const dow = (today.getDay() + 6) % 7;   // Montag = 0
   const week = Array.from({ length: 7 }, (_, i) => { const k = back(dow - i); return { k, on: set.has(k), today: i === dow, label: "MDMDFSS"[i] }; });
   return { current, best, todayDone: set.has(back(0)), week, weekCount: week.filter((d) => d.on).length };
+}
+/* ---------- Abzeichen (aus den eigenen Daten berechnet, nichts extra gespeichert) ---------- */
+const BADGES = [
+  { id: "first", title: "Erste Figur sitzt", icon: "i-check", goal: 1, val: (c) => c.kann, unit: "Figur auf „Kann ich“" },
+  { id: "kann5", title: "Fünf Figuren sitzen", icon: "i-medal", goal: 5, val: (c) => c.kann, unit: "Figuren auf „Kann ich“" },
+  { id: "kann15", title: "15 Figuren sitzen", icon: "i-medal", goal: 15, val: (c) => c.kann, unit: "Figuren auf „Kann ich“" },
+  { id: "kann40", title: "Repertoire", icon: "i-medal", goal: 40, val: (c) => c.kann, unit: "Figuren auf „Kann ich“" },
+  { id: "basics", title: "Grundschritte komplett", icon: "i-home", goal: 1, val: (c) => c.basicsDone ? 1 : 0, prog: (c) => `${c.basicsKann}/${c.basicsAll} Grundschritte`, need: (c) => c.basicsAll >= 3 },
+  { id: "styles", title: "Stilmix", icon: "i-lib", goal: 3, val: (c) => c.styles, unit: "Stile mit einer Figur auf „Kann ich“" },
+  { id: "music", title: "Musikalisch", icon: "i-music", goal: 1, val: (c) => c.musicKann, unit: "Musikalität-Thema auf „Kann ich“" },
+  { id: "streak3", title: "Drei Tage am Stück", icon: "i-flame", goal: 3, val: (c) => c.best, unit: "Tage in Folge" },
+  { id: "streak7", title: "Eine Woche dran", icon: "i-flame", goal: 7, val: (c) => c.best, unit: "Tage in Folge" },
+  { id: "streak30", title: "30-Tage-Serie", icon: "i-flame", goal: 30, val: (c) => c.best, unit: "Tage in Folge" },
+  { id: "prac25", title: "Fleißig", icon: "i-check", goal: 25, val: (c) => c.prac, unit: "Übungseinheiten" },
+  { id: "prac100", title: "100 Einheiten", icon: "i-check", goal: 100, val: (c) => c.prac, unit: "Übungseinheiten" },
+  { id: "loop", title: "Stelle für Stelle", icon: "i-play", goal: 1, val: (c) => c.loops, unit: "gespeicherte Übungsschleife" },
+];
+function badgeCtx() {
+  const kannItems = items.filter((i) => i.status === "kann" && !i.example);
+  const basics = items.filter((i) => i.category === "Grundschritte" && !i.example);
+  return {
+    kann: kannItems.length,
+    basicsAll: basics.length, basicsKann: basics.filter((i) => i.status === "kann").length,
+    basicsDone: basics.length >= 3 && basics.every((i) => i.status === "kann"),
+    styles: new Set(kannItems.map((i) => i.style)).size,
+    musicKann: kannItems.filter((i) => i.category === "Musikalität").length,
+    best: streakInfo().best,
+    prac: items.reduce((n, i) => n + (i.example ? 0 : i.practiceCount || 0), 0),
+    loops: items.filter((i) => i.loopStart != null && i.loopEnd != null).length,
+  };
+}
+function badgeList() {
+  const c = badgeCtx();
+  return BADGES.filter((b) => !b.need || b.need(c)).map((b) => {
+    const v = Math.min(b.goal, b.val(c));
+    return { ...b, got: b.val(c) >= b.goal, frac: v / b.goal, text: b.prog ? b.prog(c) : `${v}/${b.goal} ${b.unit}` };
+  });
+}
+function badgesHTML() {
+  const list = badgeList().sort((a, b) => (b.got - a.got) || (b.frac - a.frac));
+  const n = list.filter((b) => b.got).length;
+  return `<div class="sec-head"><h2 class="sec">Abzeichen</h2><span class="hint">${n} von ${list.length}</span></div>
+    <div class="badges">${list.map((b) => `<div class="badge${b.got ? " got" : ""}" title="${esc(b.text)}"><span class="medal"><svg class="icon" aria-hidden="true"><use href="#${b.icon}"/></svg></span><b>${esc(b.title)}</b><small>${b.got ? "Erreicht" : esc(b.text)}</small>${b.got ? "" : `<span class="bprog"><i style="width:${Math.round(b.frac * 100)}%"></i></span>`}</div>`).join("")}</div>`;
+}
+let badgeSeen = null;
+const badgeKey = () => `bachatalab.badges.${user.id}`;
+function checkBadges() {
+  if (!user || !loaded) return;
+  const got = badgeList().filter((b) => b.got);
+  if (badgeSeen === null) { badgeSeen = ls.get(badgeKey(), null); if (badgeSeen === null) { badgeSeen = got.map((b) => b.id); ls.set(badgeKey(), badgeSeen); return; } }
+  const fresh = got.filter((b) => !badgeSeen.includes(b.id));
+  if (!fresh.length) return;
+  badgeSeen = badgeSeen.concat(fresh.map((b) => b.id)); ls.set(badgeKey(), badgeSeen);
+  setTimeout(() => toast(fresh.length === 1 ? `Neues Abzeichen: ${fresh[0].title}` : `${fresh.length} neue Abzeichen`), 900);
 }
 function streakHTML() {
   const st = streakInfo();
