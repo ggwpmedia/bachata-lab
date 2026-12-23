@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111e86">
+<title>Bachata Musicality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101c7c;--navy:#0a1250;--s1:rgba(6,12,64,.5);--s2:rgba(255,255,255,.16);--line:rgba(255,255,255,.3);--fg:#fff;--mut:#e1e6ff;--acc:#7fdcf2;--acc2:#b9a6ff;--r:20px;color-scheme:dark;
+--Derecho:#6fe6f7;--Majao:#ffd166;--Mambo:#ff8ac4;--Frei:#8f9bd6;--fw:#6fe6f7}
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+body{background:radial-gradient(900px 380px at 55% -8%,rgba(60,190,175,.38),transparent 62%),radial-gradient(700px 520px at 108% 100%,rgba(130,60,200,.4),transparent 60%),linear-gradient(160deg,#1a2ea6 0%,#111e86 45%,#0b1460 100%);background-attachment:fixed;color:var(--fg);font:16px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 40px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+input,button,select{font:inherit;color:inherit}
+input[type=text]{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);min-width:0;color:var(--fg)}
+button{background:linear-gradient(100deg,var(--acc),var(--acc2));color:var(--navy);border:0;border-radius:24px;padding:11px 18px;cursor:pointer;min-height:46px;font-weight:700;transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.1)}button:active{transform:scale(.97)}
+button.ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.45);color:#fff}input::placeholder{color:#c9d1ff;opacity:1}
+button.small{min-height:36px;padding:5px 12px;border-radius:11px;font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:0}
+.mut,small{color:var(--mut)}.warn{color:#ffe08a;font-weight:600}
+h2{color:#fff;font-size:.82rem;margin:0 0 12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.i.f{fill:currentColor;stroke:none}
+/* Start */
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}.brand svg{width:34px;height:34px}
+.tolab{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--s2);color:var(--fg);font-size:.88rem;font-weight:700;text-decoration:none;white-space:nowrap}.tolab:hover{border-color:var(--acc)}
+.hero{margin:22px 0 18px}.hero h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.03em;font-weight:800}.grad{background:linear-gradient(100deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{margin:0;color:var(--mut);max-width:560px}
+.search{display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:6px 6px 6px 16px}
+.search input[type=text]{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:12px 0;color:var(--fg);border-radius:0}.search button{min-height:44px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.act{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:14px;cursor:pointer;color:var(--fg);min-height:0;text-align:left;font-weight:600}
+.act .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(127,220,242,.4),rgba(185,166,255,.4))}.act small{font-weight:400}
+.item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;cursor:pointer;transition:background .15s}.item:hover{background:var(--s2)}
+.item img,.item .ph{width:52px;height:52px;border-radius:12px;background:var(--s2);object-fit:cover;flex:none}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}.tag{font-size:.75rem;padding:2px 8px;border-radius:20px;background:var(--s2);color:#fff;font-weight:600}
+/* Song */
+#song{padding-bottom:120px}
+#head{position:relative;display:flex;gap:12px;align-items:center;margin:-16px calc(50% - 50vw) 0;padding:14px max(16px,calc(50vw - 484px));overflow:hidden;border-bottom:1px solid var(--line);background:rgba(6,12,64,.5)}
+#head::before{content:"";position:absolute;inset:-30px;background:var(--cover,none) center/cover;filter:blur(40px) saturate(1.4);opacity:.35;z-index:0}
+#head>*{position:relative;z-index:1}
+#back{width:42px;min-height:42px;padding:0;border-radius:50%;font-size:1.5rem;line-height:1;flex:none}
+#cover{width:60px;height:60px;border-radius:14px;object-fit:cover;background:var(--s2);flex:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#head .t{flex:1;min-width:0;display:flex;flex-direction:column}
+input.bare{background:transparent;border:0;border-bottom:1px dashed transparent;border-radius:0;padding:1px 0;width:100%;color:var(--fg);outline:0;text-overflow:ellipsis}
+input.bare:focus{border-bottom-color:var(--acc)}
+#title{font-size:1.25rem;font-weight:800;letter-spacing:-.02em}#artist{color:var(--mut);font-size:.95rem}
+#head .r{text-align:right}.badge{display:inline-block;background:rgba(6,12,64,.55);border:1px solid var(--line);border-radius:20px;padding:2px 10px;font-size:.78rem;font-weight:700}
+#clock{font:700 1.6rem/1.3 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.03em}
+#saverow{margin:12px 0 0}#notes{margin-top:8px}
+.lbl{color:#fff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;margin:20px 0 8px}
+.lbl.c{text-align:center}
+/* Zeitleisten: oben Rhythmus (Derecho/Majao/Mambo), darunter die Songteile - gleiche Zeitachse */
+.tl{position:relative;height:44px;touch-action:pan-y}
+.tl.parts{height:34px}
+.blk{position:absolute;top:0;bottom:0;border-radius:10px;background:color-mix(in srgb,var(--c) 34%,#0a1250);border:1.5px solid var(--c);text-shadow:0 1px 2px rgba(0,0,0,.6);cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem;letter-spacing:.02em;color:#fff;white-space:nowrap;transition:box-shadow .2s,background .2s}
+.blk.on{background:var(--c);color:var(--navy);text-shadow:none;box-shadow:0 0 0 1px var(--c),0 4px 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.tl.parts .blk{--c:#e1e6ff;font-weight:700;font-size:.72rem;color:#fff}.tl.parts .blk.on{color:var(--navy)}
+.tl .ph{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff;pointer-events:none;left:0;z-index:2}
+.tl .hd{position:absolute;top:-4px;bottom:-4px;width:22px;margin-left:-11px;cursor:ew-resize;touch-action:none;z-index:3}
+.tl .hd::after{content:"";position:absolute;left:9px;top:3px;bottom:3px;width:4px;border-radius:2px;background:#fff;opacity:.35}.tl .hd.drag::after{opacity:1;box-shadow:0 0 10px #fff}
+#seek{position:relative;height:34px;margin-top:6px;cursor:pointer;touch-action:none}
+#seek::before{content:"";position:absolute;left:0;right:0;top:14px;height:6px;border-radius:3px;background:rgba(255,255,255,.32)}
+#seekfill{position:absolute;left:0;top:14px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0}
+#seekknob{position:absolute;top:7px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);left:0}
+#seektimes{display:flex;justify-content:space-between;font-size:.85rem;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+#legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:.85rem;font-weight:600;color:#fff}
+#legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+#fw{text-align:center;font-size:clamp(2.4rem,9vw,3.4rem);font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:var(--fw);text-shadow:0 0 28px color-mix(in srgb,var(--fw) 55%,transparent);min-height:3.6rem;line-height:3.6rem;margin-top:14px}
+#partnow{text-align:center;color:#fff;font-size:1.1rem;font-weight:700;min-height:1.4em}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill{display:flex;gap:7px;padding:8px;border:1.5px solid color-mix(in srgb,var(--fw) 60%,transparent);border-radius:44px;background:rgba(6,12,64,.35);flex-wrap:wrap;justify-content:center}
+.dot8{width:44px;height:44px;border-radius:50%;border:2px solid color-mix(in srgb,var(--fw) 75%,transparent);background:rgba(6,12,64,.55);display:flex;align-items:center;justify-content:center;font:800 1.3rem "Plus Jakarta Sans",sans-serif;color:#fff;position:relative;transition:transform .1s,background .1s,box-shadow .15s}
+.dot8.on{background:var(--fw);color:var(--navy);transform:scale(1.14);box-shadow:0 0 22px var(--fw)}
+.dot8.off{opacity:.25}
+#phrasing .dot8{width:32px;height:32px;font-size:.9rem}#phrasing .dot8.short::after{content:"!";font-size:.7rem;position:absolute;top:-9px;right:-2px;color:var(--fg)}
+.dot8 small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:.66rem;font-weight:800;letter-spacing:.05em;white-space:nowrap;color:var(--mut)}
+.dot8.ev{box-shadow:0 0 0 2px var(--acc2)}.dot8.ev small{color:var(--acc2)}
+#counts{padding-bottom:24px}
+#onebar{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px}
+#onebar #fx-one{min-width:170px}#onebar .ghost{width:46px;padding:0}
+.seg{display:flex;justify-content:center;gap:0;margin:8px auto 0;width:max-content;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{background:rgba(6,12,64,.4);color:var(--mut);border-radius:0;min-height:32px;padding:3px 12px;font-size:.8rem}.seg button.on{background:#fff;color:var(--navy)}button.ghost,.act,.solo{color:var(--fg)}
+#next,#fx-msg{text-align:center;color:var(--mut);font-size:.9rem;margin-top:6px;min-height:1.2em}#fx-msg{color:#9df5b8;font-weight:600}
+/* Listen: Aufbau, besondere Stellen */
+.li{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.li:last-child{border-bottom:0}.li.on{background:var(--s2);border-radius:12px}
+.li .sw{width:8px;align-self:stretch;border-radius:4px;background:var(--c);flex:none}
+.li .g{flex:1;min-width:0}.li small{display:block}
+.li .tm{font-variant-numeric:tabular-nums;color:var(--mut);font-size:.85rem;white-space:nowrap}
+.li button{min-height:34px;padding:2px 10px;border-radius:10px}
+.ed{padding:8px 4px 12px;border-bottom:1px solid var(--line)}.ed .mut{font-size:.75rem;margin:6px 0 4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:6px 13px;min-height:36px;cursor:pointer;color:var(--fg);font-weight:600;font-size:.9rem}.chip.on{background:linear-gradient(100deg,var(--acc),var(--acc2));border-color:transparent;color:var(--navy)}
+/* Instrumente */
+#toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tg{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);border-radius:16px;padding:10px;font-size:.92rem;min-height:54px;cursor:pointer;font-weight:700;transition:.15s}.tg:not(.on) .nm{color:var(--mut);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.5)}.tg:not(.on) .ic{opacity:.35}
+.tg .ic{width:12px;height:12px;border-radius:50%;background:var(--ic);box-shadow:0 0 0 4px color-mix(in srgb,var(--ic) 25%,transparent);flex:none}
+.tg.on{background:color-mix(in srgb,var(--ic) 26%,#0a1250);border-color:var(--ic)}
+.tg .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg .solo{min-height:30px;padding:2px 7px;border-radius:9px;background:var(--s2);border:1px solid var(--line);font-size:.78rem;color:#fff;font-weight:700}
+#mixprog,#mixinfo{font-size:.85rem;margin-top:8px}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(94vw,460px);display:flex;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(14,26,107,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:34px;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:5}
+#bar button{background:transparent;border-radius:50%;width:46px;min-width:0;height:46px;min-height:0;padding:0;display:grid;place-items:center;color:var(--fg)}
+#bar button:hover{background:var(--s2)}
+#bar #play{color:var(--navy);width:58px;height:58px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 6px 20px rgba(127,220,242,.4);color:var(--navy)}
+#bar button.on{color:var(--acc2);background:var(--s2)}
+.filein{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.act{position:relative;overflow:hidden}
+#cloud{font-size:.85rem;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#cloud code{background:var(--s2);border-radius:8px;padding:3px 8px;font-size:.9rem;user-select:all}
+.item input[type=text]{padding:6px 8px;margin:2px 0}
+@media(max-width:600px){.dot8{width:34px;height:34px;font-size:1.05rem}#phrasing .dot8{width:28px;height:28px;font-size:.8rem}.actions{gap:8px}.act{padding:12px}#clock{font-size:1.3rem}}
+#busy{position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(92vw,520px);background:rgba(10,18,80,.96);border:1px solid rgba(255,255,255,.4);border-radius:16px;padding:10px 14px 12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#busy .bl{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:.9rem;margin-bottom:8px}#busypct{font-variant-numeric:tabular-nums}
+#busy .bb{height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}
+#busybar{display:block;height:100%;width:2%;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .25s}
+#busybar.ind{width:35%!important;animation:ind 1.2s ease-in-out infinite}@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+.kistat{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(6,12,64,.55);border:1px solid var(--line);font-size:.9rem}.kistat .bb{height:6px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:6px}.kistat .bb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#remarkform{margin-top:12px}#remarkform input{margin:8px 0}#remarkbar{text-align:center;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M7 4.5v15l13-7.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6" fill="currentColor"/></symbol>
+<symbol id="i-prevsec" viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M19 6v12L9 12z" fill="currentColor"/></symbol>
+<symbol id="i-nextsec" viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M5 6v12l10-6z" fill="currentColor"/></symbol>
+<symbol id="i-prevph" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-nextph" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+<symbol id="i-demo" viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+</defs></svg>
+<main>
+<div id="busy" hidden role="status" aria-live="polite"><div class="bl"><span id="busylbl"></span><span id="busypct"></span></div><div class="bb"><i id="busybar"></i></div></div>
+
+<section id="home">
+  <div class="brand"><svg viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7fdcf2"/><stop offset="1" stop-color="#b9a6ff"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#g)"/><path d="M8 22h4l3-9 5 16 4-12 2 5h6" stroke="#0e1a6b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Bachata Musicality<a class="tolab" href="lab/">Figuren lernen ›</a></div>
+  <div class="hero"><h1>Jeden Song <span class="grad">verstehen</span></h1><p>Rhythmus, Songteile, Counts und Instrumente – Takt für Takt.</p></div>
+  <div id="searchrow">
+    <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="text" placeholder="Link (Spotify, YouTube, Apple Music) oder Songname" autocomplete="off"><button id="go">Los</button></div>
+    <div id="results"></div>
+  </div>
+  <div class="actions">
+    <div class="act"><span class="ico"><svg class="i"><use href="#i-file"/></svg></span>Datei<small>mp3 · m4a · wav</small><input id="file" class="filein" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.aif,.aiff,.wma,.mp4" aria-label="Audiodatei wählen"></div>
+    <button class="act" id="livebtn"><span class="ico"><svg class="i"><use href="#i-mic"/></svg></span>Live<small>per Mikrofon</small></button>
+    <button class="act" id="demo"><span class="ico"><svg class="i"><use href="#i-demo"/></svg></span>Demo<small>echte Einzelspuren</small></button>
+  </div>
+  <div id="status" class="mut" style="margin:12px 2px"></div>
+  <div class="card" style="margin-top:14px"><h2>Meine Songs</h2><div id="lib"></div><div id="cloud" class="mut"></div></div>
+</section>
+
+<section id="live" hidden>
+  <div class="card">
+    <div class="row"><input id="livename" class="grow" type="text" placeholder="Welcher Song? Titel oder Link (optional)"><button id="livestop">Fertig &amp; auswerten</button><button class="ghost" id="livecancel">Abbrechen</button></div>
+    <div class="mut" id="livestat" style="margin-top:8px">Starte Mikrofon …</div>
+    <div style="height:6px;background:var(--s2);border-radius:3px;margin:10px 0"><div id="livemeter" style="height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:3px"></div></div>
+    <div id="livelabel" style="font-size:2rem;font-weight:800;text-align:center;color:var(--fw)">Höre zu …</div>
+    <div class="pills" id="livecounts" style="padding-bottom:24px"></div>
+    <div class="mut">Handy neben die Musik legen und den Song ganz durchlaufen lassen. Die Aufnahme wird mitgeschnitten: Danach kannst du sie abspielen, die komplette Struktur sehen und speichern.</div>
+  </div>
+</section>
+
+<section id="song" hidden>
+  <div id="head"><button class="ghost" id="back" title="Zurück zu den Songs" aria-label="Zurück">‹</button><img id="cover" alt="">
+    <div class="t"><input id="title" class="bare" type="text" aria-label="Titel (antippen zum Umbenennen)" placeholder="Titel"><input id="artist" class="bare" type="text" aria-label="Künstler" placeholder="Künstler"></div>
+    <div class="r"><span class="badge" id="bpmbadge"></span><div id="clock">00:00</div></div></div>
+  <div class="row" id="saverow"><button id="save">★ Speichern</button><span id="savemsg" class="mut grow"></span></div>
+  <div id="kistat" class="kistat" hidden></div>
+  <div id="notes" class="warn"></div>
+  <div id="main">
+    <div class="lbl">Rhythmus</div><div class="tl" id="rhythmbar"></div>
+    <div id="legend"></div>
+    <div class="lbl">Songteile <span style="text-transform:none;letter-spacing:0;font-weight:500">· Grenzen mit dem Finger verschieben</span></div><div class="tl parts" id="partbar"></div>
+    <div id="seek" role="slider" aria-label="Position im Song"><div id="seekfill"></div><div id="seekknob"></div></div><div id="seektimes"><span id="seekcur">0:00</span><span id="seekdur">0:00</span></div>
+    <div id="fw">–</div><div id="partnow"></div>
+    <div class="lbl c">Phrasen im Teil</div><div class="pills" id="phrasing"></div>
+    <div class="lbl c">Counts</div><div class="pills" id="counts"></div>
+    <div id="onebar"><button class="ghost" id="fx-back" title="Die 1 einen Count früher" aria-label="Die 1 einen Count früher">◀</button><button id="fx-one">Hier ist die 1</button><button class="ghost" id="fx-fwd" title="Die 1 einen Count später" aria-label="Die 1 einen Count später">▶</button></div>
+    <div class="seg" id="onescope"><button data-all="1">Ganzer Song</button><button data-all="0">Ab hier</button></div>
+    <div id="fx-msg"></div><div id="next"></div>
+    <div id="remarkbar"><button class="ghost small" id="rm-open">⚑ Hier stimmt etwas nicht</button></div>
+    <div id="remarkform" class="card" hidden><b>Was stimmt hier nicht?</b><div class="mut" id="rm-pos" style="margin:4px 0 8px"></div>
+      <div class="chips" id="rm-kinds"></div>
+      <input type="text" id="rm-text" placeholder="Kurz beschreiben, z. B. „hier beginnt schon der Majao“" maxlength="300">
+      <div class="row"><button id="rm-save">Anmerkung speichern</button><button class="ghost" id="rm-cancel">Abbrechen</button></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h2>Aufbau</h2><div id="aufbau"></div><div class="row" style="margin-top:10px"><button class="ghost small" id="fx-split">+ Neuer Teil ab hier</button></div></div>
+  <div class="card"><h2>Besondere Stellen</h2><div id="evlist"></div><div class="row" style="margin-top:10px"><span class="mut">Marker hier setzen:</span><span id="fx-ev" class="chips"></span></div></div>
+  <div class="card" id="remarkcard" hidden><h2>Anmerkungen</h2><div id="remarklist"></div><div class="mut" style="font-size:.85rem;margin-top:8px">Anmerkungen werden mit dem Song gespeichert und bei jeder Messung der Erkennung ausgewertet.</div></div>
+  <div class="card" id="instr"><h2>Instrumente</h2>
+    <div id="toggles"></div><div id="mixprog" class="mut"></div><div id="mixinfo" class="mut"></div></div>
+  <div class="card"><h2>Mehr</h2><div class="mut" id="meta"></div>
+    <div class="row" id="addrow" style="margin:10px 0" hidden><div class="act" style="flex:1;flex-direction:row;align-items:center;min-height:46px">Ganzen Song ergänzen: Datei wählen<input id="addfile" class="filein" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.aif,.aiff,.wma,.mp4" aria-label="Audiodatei wählen"></div></div>
+    <div class="row" style="margin-top:10px"><button class="ghost small" id="fx-fast">Tempo ×2</button><button class="ghost small" id="fx-slow">Tempo ÷2</button><button class="ghost small" id="fx-reset">Automatisch neu auswerten</button><button class="ghost small" id="fx-export">Korrekturen exportieren</button></div></div>
+  <div id="bar">
+    <button id="prevsec" title="Vorheriger Teil" aria-label="Vorheriger Teil"><svg class="i"><use href="#i-prevsec"/></svg></button>
+    <button id="prevph" title="Vorige Phrase" aria-label="Vorige Phrase"><svg class="i"><use href="#i-prevph"/></svg></button>
+    <button id="play" title="Abspielen / Pause" aria-label="Abspielen / Pause"><svg class="i f"><use href="#i-play"/></svg></button>
+    <button id="nextph" title="Nächste Phrase" aria-label="Nächste Phrase"><svg class="i"><use href="#i-nextph"/></svg></button>
+    <button id="nextsec" title="Nächster Teil" aria-label="Nächster Teil"><svg class="i"><use href="#i-nextsec"/></svg></button>
+    <button id="loop" title="Aktuellen Teil wiederholen" aria-label="Aktuellen Teil wiederholen"><svg class="i"><use href="#i-loop"/></svg></button>
+  </div>
+</section>
+
+</main>
+<script>
+// Als Teil von Bachata Lab auf GitHub Pages (/musik/): Server-Funktionen über den Cloudflare-Worker, Link zurück zu den Figuren
+if (/\.github\.io$/.test(location.hostname)) window.MUSIC_API = "https://bachata-musicality.hello-gameofjones.workers.dev/";
+if (/\/musik(\/|$)/.test(location.pathname)) document.querySelectorAll(".tolab").forEach((a) => { a.href = "../"; });
+</script>
+<script type="module" src="js/app.js"></script>
+</body></html>

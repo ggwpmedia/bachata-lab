@@ -162,6 +162,16 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .badge.got { border-color: var(--amber); }
 .badge.got .medal { background: var(--amber); color: #0b1530; }
 .badge:not(.got) b { color: var(--ink-2); }
+.styles-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.styles-row::-webkit-scrollbar { display: none; }
+@media (min-width: 760px) { .styles-row { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stylecard { text-align: left; border: 1px solid var(--line); border-radius: 18px; padding: 14px; color: #fff; display: grid; gap: 4px; min-height: 104px; align-content: end; }
+.stylecard b { font: 700 1.02rem/1.2 var(--f-display); }
+.stylecard small { font-size: .74rem; opacity: .9; }
+.stylehero { border-radius: 18px; padding: 18px 16px; color: #fff; display: grid; gap: 6px; }
+.stylehero b { font: 800 1.5rem/1.1 var(--f-display); }
+.stylehero span { font: 500 .72rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; opacity: .9; }
+.traits { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .9rem; }
 
 .count { font: 500 .66rem/1 var(--f-mono); letter-spacing: .2em; color: var(--night-2); }
 .count b { color: #3fd8e8; font-weight: 500; }
@@ -575,6 +585,13 @@ details.more > .form { margin-top: 14px; }
   </div>
 </dialog>
 
+<dialog id="styleDlg" class="sheet" aria-labelledby="sTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="sTitle">Stil</h2><button class="x" data-close aria-label="Schließen"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-body" id="sBody" style="padding-bottom:calc(var(--sab) + 16px)"></div>
+  </div>
+</dialog>
+
 <dialog id="confirmDlg" class="sheet">
   <div class="dlg">
     <div class="dlg-body" style="padding-top:22px">
@@ -610,7 +627,22 @@ const STATUS = [
   { id: "lernen", label: "Lerne ich gerade", short: "Lerne",    color: "var(--st-learn)" },
   { id: "kann",   label: "Kann ich",         short: "Kann ich", color: "var(--st-done)" },
 ];
-const STYLES = ["Sensual", "Dominicana", "Moderna", "Fusion", "Tradicional"];
+const STYLES = ["Sensual", "Dominicana", "Moderna", "BachaZouk", "Fusion", "Tradicional"];
+// Kurzporträts der Stile (Stilauswahl nach dem EzDance-Konzept)
+const STYLE_INFO = {
+  Tradicional: { hue: 30, tag: "Der Ursprung", text: "Bachata, wie sie in der Dominikanischen Republik ab den 1960ern getanzt wurde: eng, schlicht und ganz auf die Musik bezogen.",
+    traits: ["Grundschritt seitlich mit Tap auf 4 und 8", "Enge Tanzhaltung, wenig Figuren", "Bewegung kommt aus Knien und Hüfte"], music: "Klassische Bachata mit Requinto-Gitarre, Bongo und Güira.", start: "Ideal zum Einstieg: Grundschritt und Timing sauber lernen." },
+  Dominicana: { hue: 45, tag: "Verspielt & schnell", text: "Die heutige dominikanische Tanzweise. Viel Fußarbeit, Synkopen und Spiel mit der Musik, oft in offener und geschlossener Haltung im Wechsel.",
+    traits: ["Footwork mit Kicks, Taps und Synkopen", "Leichte, federnde Bewegungen", "Führung über kurze, klare Impulse"], music: "Passt besonders zu schneller, gitarrenlastiger Bachata; Derecho, Majao und Mambo werden getanzt.", start: "Erst Dominicana-Grundschritt, dann kurze Footwork-Kombinationen." },
+  Moderna: { hue: 200, tag: "Vielseitig", text: "Die verbreitete Partyvariante: Grundschritte kombiniert mit Drehungen, Handwechseln und Figuren, die teils aus der Salsa stammen.",
+    traits: ["Cross Body Lead, Hammerlock, Wraps", "Viele Drehungen für Follower und Leader", "Offene Haltung mit Handverbindung"], music: "Funktioniert zu fast jeder Bachata, klassisch wie modern.", start: "Cross Body Lead und Rechtsdrehung sind die Basis für fast alles." },
+  Sensual: { hue: 320, tag: "Fließend & eng", text: "In den 2000ern in Spanien entstanden. Wellen durch den ganzen Körper, enge Verbindung und Führung über den Oberkörper prägen den Stil.",
+    traits: ["Box Step als Grundschritt", "Body Waves, Hip und Head Rolls", "Dips und Shadow Position"], music: "Oft langsamere, moderne Songs und Remixe mit viel Raum für Wellen.", start: "Box Step und Isolationen üben, bevor Wellen mit Partner kommen." },
+  BachaZouk: { hue: 265, tag: "Wellen & Kopfbewegungen", text: "Verbindet das Bachata-Timing mit Elementen aus dem Brazilian Zouk: große Wellen, Kreisbewegungen und Kopfbewegungen.",
+    traits: ["Große, kreisende Körperwellen", "Head Movements und Lateral Waves", "Elastische Verbindung"], music: "Langsame, atmosphärische Bachata und Zouk-Remixe.", start: "Fortgeschritten: zuerst Sensual-Wellen sicher können, Kopfbewegungen nur mit klarer Führung." },
+  Fusion: { hue: 170, tag: "Kreativ", text: "Mischungen aus Bachata mit anderen Tänzen wie Kizomba, Zouk oder Contemporary. Häufig in Shows und freien Kombinationen.",
+    traits: ["Freie Mischung von Elementen", "Spins, Tricks und Lifts", "Musikalische Interpretation im Vordergrund"], music: "Alles, was inspiriert, auch Pop-Songs im Bachata-Remix.", start: "Baut auf soliden Grundlagen aus Moderna und Sensual auf." },
+};
 const CATS = ["Grundschritte", "Footwork", "Drehungen", "Partnerfiguren", "Body Movement", "Dips & Tricks", "Styling", "Musikalität", "Kombination"];
 const ROLES = ["Beide", "Leader", "Follower", "Solo"];
 const LEVELS = ["", "Anfänger", "Improver", "Mittelstufe", "Fortgeschritten", "Profi"];
@@ -1034,6 +1066,7 @@ function renderHome() {
       <div class="sec-head"><h2 class="sec">Fortschritt nach Kategorie</h2></div>
       <div class="catgrid">${usedCats.map((c) => { const inC = items.filter((i) => i.category === c), n = inC.length, k = inC.filter((i) => i.status === "kann").length, l = inC.filter((i) => i.status === "lernen").length, w = inC.filter((i) => i.status === "wunsch").length;
         return `<div class="cat-bar"><div class="row"><span>${esc(c)}</span><span>${k}/${n}</span></div><div class="track"><i style="width:${(k / n) * 100}%;background:var(--st-done)"></i><i style="width:${(l / n) * 100}%;background:var(--st-learn)"></i><i style="width:${(w / n) * 100}%;background:var(--st-wish)"></i></div></div>`; }).join("")}</div>
+      ${stylesHTML()}
       ${badgesHTML()}`}
     </div></div>`;
 }
@@ -1152,6 +1185,32 @@ function checkBadges() {
   badgeSeen = badgeSeen.concat(fresh.map((b) => b.id)); ls.set(badgeKey(), badgeSeen);
   setTimeout(() => toast(fresh.length === 1 ? `Neues Abzeichen: ${fresh[0].title}` : `${fresh.length} neue Abzeichen`), 900);
 }
+const styleBg = (st) => { const h = (STYLE_INFO[st] || {}).hue ?? 300; return `linear-gradient(145deg, hsl(${h} 60% 38%), hsl(${(h + 35) % 360} 55% 20%))`; };
+function stylesHTML() {
+  return `<div class="sec-head"><h2 class="sec">Stile</h2></div><div class="styles-row">${STYLES.map((st) => {
+    const all = items.filter((i) => i.style === st), k = all.filter((i) => i.status === "kann").length;
+    return `<button class="stylecard" data-style="${esc(st)}" style="background:${styleBg(st)}"><small>${esc(STYLE_INFO[st].tag)}</small><b>${esc(st)}</b><small>${all.length ? `${k} von ${all.length} Figuren sitzen` : "Noch keine Figuren"}</small></button>`;
+  }).join("")}</div>`;
+}
+function openStyle(st) {
+  const info = STYLE_INFO[st]; if (!info) return;
+  const all = items.filter((i) => i.style === st).sort((a, b) => a.level - b.level);
+  $("#sTitle").textContent = st;
+  $("#sBody").innerHTML = `
+    <div class="stylehero" style="background:${styleBg(st)}"><span>${esc(info.tag)}</span><b>${esc(st)}</b><div style="font-size:.92rem;opacity:.95">${esc(info.text)}</div></div>
+    <div><div class="lbl" style="margin-bottom:8px">Typisch</div><ul class="traits">${info.traits.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>
+    <div><div class="lbl" style="margin-bottom:6px">Musik</div><div style="font-size:.9rem">${esc(info.music)}</div></div>
+    <div><div class="lbl" style="margin-bottom:6px">Einstieg</div><div style="font-size:.9rem">${esc(info.start)}</div></div>
+    <div><div class="lbl" style="margin-bottom:8px">Deine Figuren in diesem Stil</div>${all.length ? `<div class="hlist">${all.slice(0, 5).map((i) => miniHTML(i, `${lvlBars(i.level)} · ${esc(stLabel(i.status))}`)).join("")}</div>` : `<p class="hint" style="margin:0">Noch keine Figuren. Füg eine hinzu und wähle den Stil ${esc(st)}.</p>`}</div>
+    ${all.length ? `<button class="btn block" data-stylefilter="${esc(st)}">${all.length === 1 ? `Die ${esc(st)}-Figur in der Bibliothek` : `Alle ${all.length} ${esc(st)}-Figuren in der Bibliothek`}</button>` : ""}`;
+  if (!$("#styleDlg").open) $("#styleDlg").showModal();
+}
+$("#styleDlg").addEventListener("click", (e) => {
+  const f = e.target.closest("[data-stylefilter]");
+  if (f) { $("#styleDlg").close(); resetFilters(); F.style.add(f.dataset.stylefilter); renderFilterChips(); showTab("lib"); return; }
+  const op = e.target.closest("[data-open]"); if (op) { $("#styleDlg").close(); openDetail(op.dataset.open); return; }
+  const pr = e.target.closest("[data-practice]"); if (pr) { practice(pr.dataset.practice); openStyle($("#sTitle").textContent); }
+});
 function streakHTML() {
   const st = streakInfo();
   const line = st.current === 0 ? (logDays.length ? "Heute üben und eine neue Serie starten." : "Tippe bei einer Figur auf ✓, wenn du sie geübt hast.")
@@ -1173,7 +1232,7 @@ function practice(id) {
 }
 document.addEventListener("click", (e) => {
   const t = e.target;
-  if (t.closest("#detailDlg, #editDlg, #filterDlg, #menuDlg, #confirmDlg")) return;
+  if (t.closest("#detailDlg, #editDlg, #filterDlg, #menuDlg, #confirmDlg, #styleDlg")) return;
   const sbtn = t.closest(".status button[data-id]"); if (sbtn) { setStatus(sbtn.dataset.id, sbtn.dataset.s); return; }
   const pr = t.closest("[data-practice]"); if (pr) { practice(pr.dataset.practice); return; }
   const adv = t.closest("[data-adv]"); if (adv) { const it = byId(adv.dataset.adv); const i = STATUS.findIndex((s) => s.id === it.status); setStatus(it.id, STATUS[Math.min(3, i + 1)].id); return; }
@@ -1184,6 +1243,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-legacy]")) { importLegacy(); return; }
   if (t.closest("[data-resetf]")) { resetFilters(); return; }
   const go = t.closest("[data-goto]"); if (go) { F.status.clear(); F.status.add(go.dataset.goto); renderFilterChips(); showTab("lib"); return; }
+  const sty = t.closest("[data-style]"); if (sty) { openStyle(sty.dataset.style); return; }
 });
 $("#sort").addEventListener("change", (e) => { prefs.sort = e.target.value; savePrefs(); render(); });
 
@@ -1403,7 +1463,8 @@ function detect() {
 }
 function guessFromTitle(t) {
   const s = t.toLowerCase();
-  if (/dominican|dominicana/.test(s)) $("#fStyleSel").value = "Dominicana";
+  if (/bachazouk|bachata zouk|zouk/.test(s)) $("#fStyleSel").value = "BachaZouk";
+  else if (/dominican|dominicana/.test(s)) $("#fStyleSel").value = "Dominicana";
   else if (/sensual/.test(s)) $("#fStyleSel").value = "Sensual";
   else if (/fusion/.test(s)) $("#fStyleSel").value = "Fusion";
   else if (/moderna|modern/.test(s)) $("#fStyleSel").value = "Moderna";
@@ -1674,9 +1735,11 @@ function removeExamples() {
 $("#loadExamplesBtn").addEventListener("click", loadExamples);
 $("#removeExamplesBtn").addEventListener("click", removeExamples);
 
-// Zusammen mit Bachata Musicality ausgeliefert (unter /lab/): Tab "Musik" statt "Konto" in der unteren Leiste
-if (/\/lab(\/|$)/.test(location.pathname)) {
-  $$(".musiclink").forEach((a) => (a.hidden = false));
+// Tab "Musik" (Bachata Musicality) statt "Konto" in der unteren Leiste; Konto bleibt oben erreichbar.
+// Zusammen mit Musicality ausgeliefert (unter /lab/) liegt die Musik eine Ebene höher, auf GitHub Pages unter ./musik/.
+{
+  const musicHref = /\/lab(\/|$)/.test(location.pathname) ? "../" : "musik/";
+  $$(".musiclink").forEach((a) => { a.href = musicHref; a.hidden = false; });
   $("#navMenu").hidden = true;
 }
 

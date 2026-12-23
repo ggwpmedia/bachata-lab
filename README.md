@@ -12,6 +12,12 @@ Mobile-first Web-App für deine Bachata-Tutorials. Mit Login, damit Lernstand, N
 - **Teilen**: Als App installiert, kannst du auf Android einen Link aus der YouTube-App direkt an Bachata Lab teilen.
 - **Offline**: Der letzte Stand ist gespeichert, Änderungen werden nachgeladen, sobald wieder Netz da ist.
 
+## Musik (Bachata Musicality) unter `musik/`
+
+Der Tab „Musik“ öffnet den Musicality-Analyzer: Song als Datei, per Mikrofon oder als Demo analysieren, mit Derecho/Majao/Mambo-Zeitleiste, Counts und Instrumenten.
+Der Code stammt aus `ggwpmedia/bachata-musicality` (Ordner `web/`) und wird mit `tools/sync-musik.sh /pfad/zu/bachata-musicality` übernommen, nicht hier bearbeitet.
+Songsuche, Audio-Links und die Cloud-Bibliothek laufen über den Cloudflare-Worker von Musicality; sie funktionieren hier, sobald der Worker mit der CORS-Freigabe für `ggwpmedia.github.io` veröffentlicht ist.
+
 ## Technik
 
 - Eine einzige `index.html` ohne Build-Schritt. Gehostet über GitHub Pages (`.github/workflows/pages.yml`).
