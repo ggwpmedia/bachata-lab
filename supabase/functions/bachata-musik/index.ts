@@ -14,7 +14,7 @@ const CORS = {
   "access-control-max-age": "86400",
 };
 const OLD_LIBRARY = ["https://bachata-musicality.hello-gameofjones.workers.dev", "https://bachata-musicality-staging.hello-gameofjones.workers.dev"];
-const MAX_AUDIO = 30 * 1024 * 1024, PER_MINUTE = 90;
+const MAX_AUDIO = 30 * 1024 * 1024, PER_MINUTE = 90, AUDIO_PER_MINUTE = 20;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const fail = (message: string, status = 400) => Object.assign(new Error(message), { status });
@@ -27,12 +27,12 @@ function userOf(req: Request): string | null {
     return claims.role === "authenticated" && claims.sub ? claims.sub : null;
   } catch { return null; }
 }
-// Einfache Bremse je Konto und Instanz gegen Endlosschleifen im Browser
+// Einfache Bremse je Konto und Instanz: gegen Endlosschleifen im Browser und gegen massenhafte Audio-Abrufe
 const recent = new Map<string, number[]>();
-function tooFast(user: string): boolean {
-  const now = Date.now(), list = (recent.get(user) || []).filter((t) => now - t < 60_000); list.push(now);
-  if (recent.size > 500) recent.clear();
-  recent.set(user, list); return list.length > PER_MINUTE;
+function tooFast(key: string, limit: number): boolean {
+  const now = Date.now(), list = (recent.get(key) || []).filter((t) => now - t < 60_000); list.push(now);
+  if (recent.size > 1000) recent.clear();
+  recent.set(key, list); return list.length > limit;
 }
 
 // Die Song-Bibliothek gibt es je nach Stand nur auf einem der beiden Server: den nehmen, der sie anbietet.
@@ -58,8 +58,8 @@ export async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
     const user = userOf(req); if (!user) throw fail("Bitte melde dich zuerst an.", 401);
-    if (tooFast(user)) throw fail("Zu viele Anfragen – bitte kurz warten.", 429);
     const url = new URL(req.url), path = url.pathname.replace(/^.*?\/bachata-musik\/?/, "").replace(/\/+$/, "");
+    if (tooFast(user, PER_MINUTE) || (path === "audio" && tooFast(user + "|audio", AUDIO_PER_MINUTE))) throw fail("Zu viele Anfragen – bitte kurz warten.", 429);
     if (path === "find" && req.method === "POST") {
       const type = req.headers.get("content-type") || "";
       const q = type.includes("json") ? (await req.json())?.q : (await req.formData()).get("q");

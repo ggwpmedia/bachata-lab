@@ -1,0 +1,26 @@
+name: Live-Test
+
+# Prüft die echten Server-Teile und die veröffentlichte Seite. Von Hand starten (Actions -> Live-Test) oder automatisch nach Änderungen daran.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["supabase/functions/**", "tests/live-*", ".github/workflows/live-test.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-test
+  cancel-in-progress: false
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/live-backend.mjs
