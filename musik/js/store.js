@@ -28,6 +28,7 @@ export async function getAudio(id, space) { try { const db = await idb(space), v
 // Songs, die auf diesem Gerät ohne Konto gespeichert wurden (eigenständige Seite), einmal in den Bereich des Kontos übernehmen.
 export async function adoptDeviceSongs() {
   if (!host.space || device.get("adopted", 0)) return;
+  try { const by = localStorage.getItem("songsAdoptedBy"); if (by && by !== host.space) return; localStorage.setItem("songsAdoptedBy", host.space); } catch { return; }   // nur das erste Konto auf diesem Gerät
   let old = {}; try { old = JSON.parse(localStorage.getItem("songs") || "{}"); } catch { /* nichts da */ }
   for (const s of Object.values(old)) {
     if (!s?.id || s.id === "demo" || library.get(s.id)) continue;

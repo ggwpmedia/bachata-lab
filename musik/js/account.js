@@ -2,17 +2,10 @@
 // Suche und Hörproben über die Server-Funktion bachata-musik. `cloud` hat die Schnittstelle der Code-Bibliothek aus store.js,
 // dazu sync() (Abgleich in beide Richtungen) und link() (Songs der bisherigen Musicality-Bibliothek ins Konto übernehmen).
 import { device, marks } from "./host.js";
+import { audioKind, portable } from "./encode.js";
 const SONGS = "bachata_songs", SETTINGS = "bachata_settings", AUDIO = "bachata-audio", MAX_AUDIO = 30 * 1048576;
 const COLS = "id,title,artist,bpm,duration,partial,cover,audio_path,audio_bytes,stems_code,edited,updated_at,alt:data->alt";
 const cut = (s, n) => String(s ?? "").slice(0, n);
-
-// Dateityp aus den ersten Bytes: Handys melden ihn oft leer oder ungenau, der Speicher nimmt aber nur Audio an.
-const KINDS = [[/^ID3|^\xff[\xe2\xe3\xf2\xf3\xfa\xfb]/, "audio/mpeg", "mp3"], [/^....ftyp/s, "audio/mp4", "m4a"], [/^RIFF....WAVE/s, "audio/wav", "wav"], [/^OggS/, "audio/ogg", "ogg"], [/^fLaC/, "audio/flac", "flac"],
-  [/^\x1aE\xdf\xa3/, "audio/webm", "webm"], [/^FORM....AIF/s, "audio/aiff", "aif"], [/^\xff[\xf0\xf1\xf8\xf9]/, "audio/aac", "aac"]];
-export async function audioKind(blob) {
-  const head = String.fromCharCode(...new Uint8Array(await blob.slice(0, 16).arrayBuffer())), k = KINDS.find(([re]) => re.test(head));
-  return k ? { type: k[1], ext: k[2] } : { type: /^audio\/[\w.+-]+/.exec(blob.type)?.[0] || "audio/mpeg", ext: "audio" };
-}
 
 export function accountServices({ sb, url, key, user }) {
   let rows = new Map(), linked = null, skip = [];                      // letzte Liste aus dem Konto; verknüpfter Bibliotheks-Code; dort liegende Songs, die man hier gelöscht hat
@@ -60,13 +53,14 @@ export function accountServices({ sb, url, key, user }) {
       ok(await sb.from(SONGS).upsert({ id: song.id, title: cut(song.title, 200) || "Unbenannt", artist: cut(song.artist, 200), bpm: +song.bpm || 0, duration: +song.duration || 0, partial: !!song.partial, cover: /^https:\/\//.test(song.cover || "") ? cut(song.cover, 500) : null, data, edited }, { onConflict: "user_id,id" }));
       marks.set(song.id, edited);
     },
-    async putAudio(id, blob) {
-      if (blob.size > MAX_AUDIO) throw new Error(`Die Datei ist mit ${Math.round(blob.size / 1048576)} MB zu groß für den Speicher (max. 30 MB).`);
-      const { type, ext } = await audioKind(blob), path = `${user.id}/${id}.${ext}`, before = await pathOf(id);
-      ok(await sb.storage.from(AUDIO).upload(path, new Blob([blob], { type }), { contentType: type, upsert: true }));   // Blob neu einpacken: gespeichert wird blob.type, nicht contentType
-      ok(await sb.from(SONGS).update({ audio_path: path, audio_bytes: blob.size }).eq("id", id));
+    async putAudio(id, blob, say = () => {}) {
+      let file = blob; try { file = await portable(blob, f => say(`Wandle das Audio um … ${Math.round(f * 100)} %`)); } catch { /* dann das Original */ }
+      const mb = (file.size / 1048576).toFixed(1).replace(".", ","); if (file.size > MAX_AUDIO) throw new Error(`Die Datei ist mit ${mb} MB zu groß für den Speicher (max. 30 MB).`);
+      const { type, ext } = await audioKind(file), path = `${user.id}/${id}.${ext}`, before = await pathOf(id); say(`Lade Audio hoch (${mb} MB) …`);
+      ok(await sb.storage.from(AUDIO).upload(path, new Blob([file], { type }), { contentType: type, upsert: true }));   // Blob neu einpacken: gespeichert wird blob.type, nicht contentType
+      ok(await sb.from(SONGS).update({ audio_path: path, audio_bytes: file.size }).eq("id", id));
       if (before && before !== path) await sb.storage.from(AUDIO).remove([before]);
-      if (rows.has(id)) Object.assign(rows.get(id), { audio_path: path, audio_bytes: blob.size });
+      if (rows.has(id)) Object.assign(rows.get(id), { audio_path: path, audio_bytes: file.size });
     },
     async getAudio(id) { const p = await pathOf(id); if (!p) throw new Error("Zu diesem Song ist kein Audio gespeichert."); return ok(await sb.storage.from(AUDIO).download(p)); },
     async getStem(id, ch) { const code = rows.get(id)?.stems_code; if (!code) throw new Error("Keine Einzelspuren vorhanden."); return (await old(`stem?id=${encodeURIComponent(id)}&ch=${ch}`, code)).blob(); },

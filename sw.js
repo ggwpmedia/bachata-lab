@@ -5,7 +5,7 @@ const CACHE = "bachatalab-v8";
 const MUSIC = /\/lab\/$/.test(new URL("./", self.location).pathname) ? "../" : "musik/";   // unter /lab/ liegt die Musik-App eine Ebene höher
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",
   "vendor/supabase.js", "vendor/fonts.css", "vendor/sora-latin.woff2", "vendor/sora-latin-ext.woff2", "vendor/jetbrains-mono-latin.woff2"];
-const MODULES = ["index.html", ...["account", "analyze-worker", "analyzer", "app", "edit", "embed", "fft", "host", "live", "player", "stems", "store", "structure"].map((n) => `js/${n}.js`)].map((f) => MUSIC + f);
+const MODULES = ["index.html", ...["account", "analyze-worker", "analyzer", "app", "edit", "embed", "encode", "encode-worker", "fft", "host", "live", "player", "stems", "store", "structure", "vendor/lamejs"].map((n) => `js/${n}.js`)].map((f) => MUSIC + f);
 const OWN = new Set([...ASSETS, ...MODULES].map((a) => new URL(a, self.location).pathname));
 const fresh = (u) => new Request(u, { cache: "reload" });
 

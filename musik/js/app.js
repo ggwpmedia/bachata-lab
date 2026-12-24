@@ -298,7 +298,7 @@ async function pushCloud(withAudio) {
   const say = m => { if (S === song) saveMsg(m); }; let done = false;
   try {
     say("Wird gesichert …"); await cloud.putSong(song); done = true;
-    if (withAudio && b) { say(`Lade Audio hoch (${(b.size / 1048576).toFixed(1).replace(".", ",")} MB) …`); await cloud.putAudio(song.id, b); }
+    if (withAudio && b) { say(cloud.account ? "Bereite das Audio vor …" : `Lade Audio hoch (${(b.size / 1048576).toFixed(1).replace(".", ",")} MB) …`); await cloud.putAudio(song.id, b, say); }
     say(`Gesichert ${where}.`);
   } catch (e) { say(done ? "⚠ Aufbau gesichert, das Audio nur auf diesem Gerät: " + e.message : `⚠ Auf diesem Gerät gespeichert, aber nicht ${where}: ${e.message}`); }
 }
