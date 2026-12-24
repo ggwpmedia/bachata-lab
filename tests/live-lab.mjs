@@ -40,11 +40,11 @@ try {
 
   // ---- zweites Gerät: sieht alles, spielt das Video, „Geübt“ kommt zurück
   const b = await device(browser, "Gerät 2"); await enter(b, mail, pw, false); await tab(b, "lib"); await card(b, "Testfigur Video").waitFor(); check("Zweites Gerät sieht alle Figuren", await b.locator("#libList .card").count() === (small ? 3 : 2), await b.textContent("#res"));
-  await show(b, "Testfigur Video"); v = await plays(b); check("Zweites Gerät spielt das eigene Video", v.time > 0.5, JSON.stringify(v)); check("Übungsschleife ist mitgekommen", /\d:\d\d – \d:\d\d/.test(await b.textContent("#loopOut")), await b.textContent("#loopOut")); await b.click("#dPracBtn"); await synced(b); await wait(800);
+  await show(b, "Testfigur Video"); v = await plays(b); check("Zweites Gerät spielt das eigene Video", v.time > 0.5, JSON.stringify(v)); const box = await b.locator("#pl").boundingBox(); check("Hochkant-Video wird groß gezeigt", box.height > box.width * 1.3, `${Math.round(box.width)}×${Math.round(box.height)}`); check("Übungsschleife ist mitgekommen", /\d:\d\d – \d:\d\d/.test(await b.textContent("#loopOut")), await b.textContent("#loopOut")); await b.click("#dPracBtn"); await synced(b); await wait(800);
   await a.reload(); await a.waitForSelector("#appView:not([hidden])"); await synced(a); await wait(1200); await show(a, "Testfigur Video"); check("„Geübt“ kommt auf Gerät 1 an", (await a.textContent("#dPrac")) === "1", await a.textContent("#dLast")); await a.locator("#detailDlg [data-close]").first().click(); await closed(a, "detailDlg");
 
   // ---- Löschen: Figur und Videodatei sind weg
-  const before = (await files({ ...me }, "bachata-videos")).length; for (const t of ["Testfigur Video", ...(small ? ["Testfigur Ausschnitt"] : [])]) { await show(a, t); await a.click("#dDel"); await a.click("#cYes"); await closed(a, "detailDlg"); } await synced(a); await wait(1500);
+  const before = (await files({ ...me }, "bachata-videos")).length; for (const t of ["Testfigur Video", ...(small ? ["Testfigur Ausschnitt"] : [])]) { await show(a, t); await plays(a); await a.click("#dDel"); await a.click("#cYes"); await closed(a, "detailDlg"); } await synced(a); await wait(1500);
   const left = await files({ ...me }, "bachata-videos"); check("Löschen entfernt Figur und Video", before === (small ? 2 : 1) && left.length === 0 && await a.locator("#libList .card").count() === 1, `${before} Dateien vorher, ${left.length} danach`);
 } catch (e) {
   check("Ablauf ohne Abbruch", false, e.message.split("\n")[0]); console.log(e.stack.split("\n").slice(0, 25).join("\n"));
