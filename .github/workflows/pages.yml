@@ -26,7 +26,7 @@ jobs:
         with:
           enablement: true
       - name: Collect site files
-        run: mkdir _site && cp index.html manifest.webmanifest sw.js icon.svg _site/ && cp -r musik _site/
+        run: mkdir _site && cp index.html manifest.webmanifest sw.js icon* _site/ && cp -r vendor musik _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

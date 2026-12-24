@@ -1,11 +1,16 @@
 name: Live-Test
 
-# Prüft die echten Server-Teile und die veröffentlichte Seite. Von Hand starten (Actions -> Live-Test) oder automatisch nach Änderungen daran.
+# Prüft die echten Server-Teile und bedient die App in echten Browsern (Chrome auf Linux, Safari-Technik auf dem Mac) mit Wegwerf-Konten.
+# Von Hand: Actions -> Live-Test (mit Adresse: gegen die veröffentlichte Seite). Automatisch nach Änderungen auf Arbeits-Branches.
 on:
   workflow_dispatch:
+    inputs:
+      url:
+        description: Adresse der App (leer = Dateien dieses Branches)
+        default: ""
   push:
     branches: ["claude/**"]
-    paths: ["supabase/functions/**", "tests/live-*", ".github/workflows/live-test.yml"]
+    paths: ["index.html", "musik/**", "supabase/functions/**", "tests/live-*", ".github/workflows/live-test.yml"]
 
 permissions:
   contents: read
@@ -24,3 +29,27 @@ jobs:
         with:
           node-version: 22
       - run: node tests/live-backend.mjs
+
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: chromium }
+          - { os: macos-latest, browser: webkit }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.56.1 && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: node tests/live-ui.mjs ${{ matrix.browser }} "$APP_URL"
+        env:
+          APP_URL: ${{ inputs.url }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilder-${{ matrix.browser }}
+          path: shots/

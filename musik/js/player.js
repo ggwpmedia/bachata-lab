@@ -2,6 +2,8 @@
 import { CHANNELS } from "./stems.js";
 let actx = null;
 export const getCtx = () => actx ||= new (window.AudioContext || window.webkitAudioContext)();
+// iPhone: Ohne "playback" bleibt Web Audio stumm, sobald der Stummschalter an ist; fürs Mitschneiden "play-and-record".
+export const audioMode = m => { try { if (navigator.audioSession) navigator.audioSession.type = m; } catch { /* ältere Geräte */ } };
 
 // Wiedergabe. Original: Stereo-Datei unverändert. Instrumenten-Modus: die sechs getrennten Kanäle (stems.js) einzeln regelbar.
 // Solange alle Regler auf 100 % stehen, läuft das Original (volle Klangqualität); erst beim Verstellen wird auf die Kanäle gewechselt.
@@ -13,7 +15,7 @@ export function createPlayer(buf) {
   const time = () => Math.min(buf.duration, playing ? offset + (c.currentTime - startedAt) : offset);
   const wantMode = () => stems && CHANNELS.some(ch => (gains[ch.id] ?? 1) < 0.999 || (gains[ch.id] ?? 1) > 1.001) ? "stems" : "original";
   const start = async () => {
-    await c.resume(); stopAll(); mode = wantMode(); const when = c.currentTime + 0.02, fade = c.createGain();
+    audioMode("playback"); await c.resume(); stopAll(); mode = wantMode(); const when = c.currentTime + 0.02, fade = c.createGain();
     fade.gain.setValueAtTime(0, when); fade.gain.linearRampToValueAtTime(1, when + 0.02); fade.connect(master);   // kurzes Einblenden gegen Knackser beim (Neu-)Start
     const make = (b, g) => { const s = c.createBufferSource(); s.buffer = b; const gn = c.createGain(); gn.gain.value = g; s.connect(gn); gn.connect(fade); s.start(when, offset); srcs.push(s); s._gain = gn; return s; };
     if (mode === "original") make(buf, 1).onended = () => { if (playing && time() >= buf.duration - 0.05) { playing = false; offset = 0; } };

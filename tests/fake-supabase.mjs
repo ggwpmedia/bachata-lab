@@ -6,7 +6,8 @@ import { randomUUID } from "node:crypto";
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*", "access-control-expose-headers": "*" };
-const PK = { bachata_songs: ["user_id", "id"] };   // sonst: id
+const PK = { bachata_songs: ["user_id", "id"], bachata_settings: ["user_id"] };   // sonst: id
+const column = (row, spec) => { const [name, path] = spec.includes(":") ? spec.split(":") : [spec, spec]; return [name, path.split(/->>?/).reduce((v, k) => v?.[k], row) ?? null]; };   // "alias:spalte->feld"
 
 export function startFake({ port = 54321, handler = null, log = false } = {}) {
   const users = new Map(), tables = new Map(), files = new Map(), calls = [];
@@ -38,7 +39,7 @@ export function startFake({ port = 54321, handler = null, log = false } = {}) {
         const mine = () => all.filter((r) => r.user_id === uid && conds.every((c) => c(r)));
         if (req.method === "GET") {
           let rows = mine(); const o = url.searchParams.get("order"); if (o) { const [k, d] = o.split("."); rows = [...rows].sort((a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0) * (d === "desc" ? -1 : 1)); }
-          const sel = url.searchParams.get("select"); if (sel && sel !== "*") rows = rows.map((r) => Object.fromEntries(sel.split(",").map((k) => [k, r[k] ?? null])));
+          const sel = url.searchParams.get("select"); if (sel && sel !== "*") rows = rows.map((r) => Object.fromEntries(sel.split(",").map((k) => column(r, k))));
           if ((req.headers.accept || "").includes("vnd.pgrst.object")) return rows.length === 1 ? send(200, rows[0]) : send(406, { code: "PGRST116", message: "no rows", details: "" });
           return send(200, rows);
         }

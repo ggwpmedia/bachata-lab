@@ -5,17 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bachata Lab</title>
 <meta name="description" content="Deine Bachata-Tutorial-Datenbank mit Lernfortschritt, synchron auf allen Geräten.">
-<meta name="theme-color" content="#0b1530">
+<meta name="theme-color" content="#142247">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bachata Lab">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link rel="stylesheet" href="vendor/fonts.css">
+<script src="vendor/supabase.js"></script>
 <style>
 /* Layout: mobile-first app shell. Sticky header, one content column, fixed bottom tab bar with a centre add button.
    From 900px the tabs move into the header and the library becomes a multi-column grid. */
@@ -65,17 +63,15 @@ button { cursor: pointer; }
 .toptabs { display: none; gap: 4px; }
 .toptabs button { border: 0; background: transparent; color: var(--night-2); padding: 8px 14px; border-radius: 10px; font-weight: 600; }
 .toptabs button.on { color: var(--night-ink); background: rgba(255,255,255,.1); }
-.toptabs a { color: var(--night-2); padding: 8px 14px; border-radius: 10px; font-weight: 600; text-decoration: none; }
-.toptabs a:hover { color: var(--night-ink); }
 
 /* Bottom nav */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: var(--sab); }
 .nav .wrap { display: grid; grid-template-columns: 1fr 1fr 72px 1fr 1fr; height: var(--nav-h); align-items: center; }
 .nav button { border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .68rem; font-weight: 600; color: var(--ink-2); height: 100%; }
 .nav button.on { color: var(--accent); }
-.nav a.navlink { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .68rem; font-weight: 600; color: var(--ink-2); height: 100%; text-decoration: none; }
 .nav .fab { width: 56px; height: 56px; margin: -22px auto 0; border-radius: 18px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 22px rgba(63,216,232,.35); }
 .nav .fab .icon { width: 26px; height: 26px; }
+body.insong .nav .fab { width: 46px; height: 46px; margin: 0 auto; border-radius: 14px; box-shadow: none; }  /* Platz für die Abspielleiste */
 main { padding-bottom: calc(var(--nav-h) + var(--sab) + 24px); }
 .desk-add { display: none !important; }
 @media (min-width: 900px) {
@@ -137,7 +133,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 
 .hero h2 { margin: 0 0 4px; font: 800 1.35rem/1.15 var(--f-display); letter-spacing: -.01em; text-wrap: balance; }
 .hero p { margin: 0; color: var(--night-2); font-size: .88rem; }
 .tiles { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.tile { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px; text-align: left; color: inherit; min-width: 0; }
+.tile { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 10px; text-align: left; color: inherit; min-width: 0; display: grid; align-content: start; }
 .tile .n { font: 800 1.4rem/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .tile .l { font-size: .7rem; color: var(--night-2); display: flex; align-items: center; gap: 5px; margin-top: 6px; line-height: 1.2; }
 .tile .l i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
@@ -357,6 +353,14 @@ details.more > .form { margin-top: 14px; }
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--sab) + 16px); transform: translateX(-50%) translateY(16px); background: var(--ink); color: var(--bg); padding: 11px 16px; border-radius: 12px; font-size: .88rem; opacity: 0; pointer-events: none; transition: .2s; z-index: 100; max-width: calc(100vw - 32px); text-align: center; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
 @media (min-width: 900px) { .toast { bottom: 24px; } }
+/* Musik läuft weiter, während man in anderen Bereichen ist */
+.miniplay { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav-h) + var(--sab) + 26px); z-index: 24; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); }
+.miniplay button { border: 0; background: transparent; border-radius: 50%; width: 42px; height: 42px; display: grid; place-items: center; }
+.miniplay #miniTgl { background: var(--accent); color: var(--accent-ink); }
+.miniplay #miniOpen { width: auto; border-radius: 10px; display: block; text-align: left; font-weight: 600; font-size: .88rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.withmini main { padding-bottom: calc(var(--nav-h) + var(--sab) + 92px); }
+body.withmini .toast, body.insong .toast { bottom: calc(var(--nav-h) + var(--sab) + 92px); }
+@media (min-width: 900px) { .miniplay { left: auto; right: 24px; bottom: 24px; width: 340px; } body.withmini .toast, body.insong .toast { bottom: 108px; } }
 .menu-list { display: grid; gap: 4px; }
 .menu-list button, .menu-list label { border: 0; background: transparent; text-align: left; padding: 13px 10px; border-radius: 12px; font-size: .95rem; display: flex; gap: 12px; align-items: center; cursor: pointer; min-height: 48px; font-weight: 500; }
 .menu-list button:hover, .menu-list label:hover { background: var(--surface-2); }
@@ -373,6 +377,7 @@ details.more > .form { margin-top: 14px; }
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5.5v13M16.5 5.5v13" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 5.5l3.5 1-3.5 13-3.5-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
@@ -424,7 +429,7 @@ details.more > .form { margin-top: 14px; }
     <div class="wrap">
       <div class="brand"><h1>Bachata<span>Lab</span></h1><span class="sync" id="sync" title="Synchronisierung"><i></i><span>Sync</span></span></div>
       <nav class="toptabs" aria-label="Bereiche">
-        <button data-tab="home">Lernen</button><button data-tab="lib">Bibliothek</button><button data-tab="board">Board</button><a class="musiclink" href="../" hidden>Musik</a>
+        <button data-tab="home">Lernen</button><button data-tab="lib">Bibliothek</button><button data-tab="board">Board</button><button data-tab="music">Musik</button>
       </nav>
       <button class="btn primary sm desk-add" data-add>Tutorial hinzufügen</button>
       <button class="hbtn" id="menuBtn" aria-label="Konto und Einstellungen"><svg class="icon"><use href="#i-user"/></svg></button>
@@ -453,16 +458,17 @@ details.more > .form { margin-top: 14px; }
       </div>
     </section>
     <section id="tab-board" data-panel="board" class="gut" hidden><div class="wrap" id="boardWrap"></div></section>
+    <section id="tab-music" data-panel="music" hidden><div id="musicState" class="gut"></div><div id="musicApp"></div></section>
   </main>
 
+  <div class="miniplay" id="miniPlay" role="group" aria-label="Musik" hidden><button id="miniTgl"></button><button id="miniOpen"></button><button id="miniX" aria-label="Musik beenden"><svg class="icon"><use href="#i-x"/></svg></button></div>
   <nav class="nav gut" aria-label="Bereiche">
     <div class="wrap">
       <button data-tab="home"><svg class="icon"><use href="#i-home"/></svg>Lernen</button>
       <button data-tab="lib"><svg class="icon"><use href="#i-lib"/></svg>Bibliothek</button>
       <button class="fab" data-add aria-label="Tutorial hinzufügen"><svg class="icon"><use href="#i-plus"/></svg></button>
       <button data-tab="board"><svg class="icon"><use href="#i-board"/></svg>Board</button>
-      <button id="navMenu"><svg class="icon"><use href="#i-user"/></svg>Konto</button>
-      <a class="musiclink navlink" href="../" hidden><svg class="icon"><use href="#i-music"/></svg>Musik</a>
+      <button data-tab="music"><svg class="icon"><use href="#i-music"/></svg>Musik</button>
     </div>
   </nav>
 </div>
@@ -824,7 +830,7 @@ async function pull() {
 }
 window.addEventListener("online", () => { flush(); pull(); });
 window.addEventListener("offline", () => setSync("offline"));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) pull(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && user) { pull(); if (music && tab === "music") music.refresh(); } });
 
 /* ---------- Anmeldung ---------- */
 let authMode = "login";
@@ -900,7 +906,7 @@ if (sb) {
     if (event === "PASSWORD_RECOVERY") { recovering = true; $("#appView").hidden = true; $("#authView").hidden = false; $("#authForm").hidden = true; $("#newPwForm").hidden = false; return; }
     if (recovering) return;
     if (session && session.user) setTimeout(() => startApp(session.user), 0);
-    else if (event === "SIGNED_OUT" || event === "INITIAL_SESSION") showAuth();
+    else if (event === "SIGNED_OUT" || event === "INITIAL_SESSION") { if (musicJob) location.reload(); else showAuth(); }
   });
 } else showAuth("Die Cloud-Verbindung konnte nicht geladen werden. Prüfe deine Internetverbindung und lade die Seite neu.", true);
 $("#newPwForm").addEventListener("submit", () => { recovering = false; });
@@ -908,21 +914,66 @@ $("#newPwForm").addEventListener("submit", () => { recovering = false; });
 /* ---------- Tabs ---------- */
 let tab = "home";
 function showTab(t) {
-  if (!["home", "lib", "board"].includes(t)) t = "home";
+  if (!["home", "lib", "board", "music"].includes(t)) t = "home";
   const changed = t !== tab; tab = t;
   $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== t));
   $$("[data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   if (location.hash !== "#" + t) history.replaceState(null, "", location.pathname + "#" + t);
   if (changed) window.scrollTo(0, 0);
-  render();
+  render(); paintMusic(); if (t === "music") openMusic();
 }
-$$("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+$$("[data-tab]").forEach((b) => b.addEventListener("click", () => { const again = tab === "music" && b.dataset.tab === "music"; if (again && music) music.back(); else showTab(b.dataset.tab); }));
+
+/* ---------- Musik (Bachata Musicality) ----------
+   Die Musik-App ist ein eigenes Modul (musik/, unter /lab/ eine Ebene höher) und wird beim ersten Öffnen in den Bereich „Musik“ geladen.
+   Suche, Songs und Audio laufen über dasselbe Konto (js/account.js dort). */
+const MUSIC = new URL(/\/lab(\/|$)/.test(location.pathname) ? "../" : "musik/", location.origin + location.pathname).href;
+let music = null, musicJob = null, musicView = "home", musicNow = null, miniOn = false;
+// „Zurück“ im Browser (auch die Wischgeste) schließt zuerst den Song statt der ganzen App
+function musicHistory() {
+  if (tab !== "music") return; const st = history.state && history.state.music;
+  if (musicView !== "home" && !st) history.pushState({ music: 1 }, "", "#music"); else if (musicView === "home" && st) history.back();
+}
+async function openMusic() {
+  if (music) { musicHistory(); music.refresh(); return; }
+  if (musicJob) return;
+  const box = $("#musicState"); box.innerHTML = `<div class="spin" aria-label="Lädt"></div>`;
+  try {
+    musicJob = import(MUSIC + "js/embed.js").then((m) => m.mountMusic($("#musicApp"), { sb, url: SUPABASE_URL, key: SUPABASE_KEY, user }, {
+      visible: () => tab === "music" && document.visibilityState === "visible",
+      onView: (v) => { musicView = v; paintMusic(); musicHistory(); },
+      onPlay: (now) => { musicNow = now; paintMusic(); },
+    }));
+    music = await musicJob; box.hidden = true;
+  } catch (e) {
+    console.warn("Musik konnte nicht geladen werden", e);
+    box.innerHTML = `<div class="wrap"><div class="empty" style="margin-top:20px"><h3>Musik konnte nicht geladen werden</h3><p>Prüfe deine Internetverbindung und lade die Seite neu.</p><div class="acts"><button class="btn primary" data-reload>Neu laden</button></div></div></div>`;
+  }
+}
+function paintMusic() {
+  document.body.classList.toggle("insong", tab === "music" && musicView === "song");
+  if (tab === "music" || !musicNow) miniOn = false; else if (musicNow.playing) miniOn = true;
+  $("#miniPlay").hidden = !miniOn; document.body.classList.toggle("withmini", miniOn);
+  if (!miniOn) return;
+  $("#miniTgl").innerHTML = icon(musicNow.playing ? "i-pause" : "i-play"); $("#miniTgl").setAttribute("aria-label", musicNow.playing ? "Pause" : "Abspielen");
+  $("#miniOpen").textContent = [musicNow.title, musicNow.artist].filter(Boolean).join(" · ");
+}
+$("#miniTgl").addEventListener("click", () => music && music.toggle());
+$("#miniOpen").addEventListener("click", () => showTab("music"));
+$("#miniX").addEventListener("click", () => { if (music) music.pause(); miniOn = false; musicNow = null; paintMusic(); });
+window.addEventListener("popstate", () => {
+  if (!user) return; const t = location.hash.slice(1) || "home";
+  if (t !== tab) showTab(t);
+  else if (tab === "music" && music && musicView !== "home" && !(history.state && history.state.music) && !music.back()) { history.pushState({ music: 1 }, "", "#music"); toast("Die Aufnahme läuft noch. Tippe auf „Fertig“ oder „Abbrechen“."); }
+});
 
 /* ---------- Filter ---------- */
 const F = { q: "", status: new Set(), style: new Set(), cat: new Set(), role: new Set(), source: new Set(), lvlMin: 1, lvlMax: 5, dur: 61, confMin: 0, confMax: 100, fav: false, video: false };
 const prefs = Object.assign({ sort: "new", theme: null }, ls.get("bachatalab.prefs", {}));
 const savePrefs = () => ls.set("bachatalab.prefs", prefs);
 if (prefs.theme) document.documentElement.dataset.theme = prefs.theme;
+const barColor = () => { $('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--night").trim(); };  // Statusleiste wie die Kopfzeile
+barColor();
 
 function chipGroup(el, set, options, labeler = (x) => x, dot) {
   el.innerHTML = options.map((o) => `<button type="button" class="chip${set.has(o) ? " on" : ""}" data-v="${esc(o)}" aria-pressed="${set.has(o)}">${dot ? `<i class="dot" style="background:${dot(o)}"></i>` : ""}${esc(labeler(o))}</button>`).join("");
@@ -1027,7 +1078,7 @@ const miniHTML = (it, sub) => `<article class="mini">${thumbHTML(it, true)}<div 
 /* ---------- Render ---------- */
 function render() {
   if (!user) return;
-  if (tab === "home") renderHome(); else if (tab === "lib") renderLib(); else renderBoard();
+  if (tab === "home") renderHome(); else if (tab === "lib") renderLib(); else if (tab === "board") renderBoard();
   checkBadges();
 }
 const legacyCount = () => { const l = ls.get("bachatalab.v1", null); return Array.isArray(l) ? l.filter((x) => !x.example).length : 0; };
@@ -1238,6 +1289,7 @@ document.addEventListener("click", (e) => {
   const adv = t.closest("[data-adv]"); if (adv) { const it = byId(adv.dataset.adv); const i = STATUS.findIndex((s) => s.id === it.status); setStatus(it.id, STATUS[Math.min(3, i + 1)].id); return; }
   const op = t.closest("[data-open]"); if (op) { openDetail(op.dataset.open); return; }
   if (t.closest("[data-add]")) { openEdit(); return; }
+  if (t.closest("[data-reload]")) { location.reload(); return; }
   if (t.closest("[data-examples]")) { loadExamples(); return; }
   if (t.closest("[data-remove-examples]")) { removeExamples(); return; }
   if (t.closest("[data-legacy]")) { importLegacy(); return; }
@@ -1332,6 +1384,7 @@ async function openDetail(id) {
     if (detailId !== id) return;
     const ld = $("#vidLoad");
     if (error || !data) { if (ld) ld.textContent = "Video konnte nicht geladen werden."; return; }
+    v.addEventListener("play", () => music && music.pause());
     v.src = data.signedUrl; v.addEventListener("loadeddata", () => ld && ld.remove(), { once: true });
   } else if (yt) {
     const plain = () => { const el = $("#ytp"); if (el) el.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?rel=0&playsinline=1${yt.start ? "&start=" + yt.start : ""}" title="${esc(it.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
@@ -1342,11 +1395,11 @@ async function openDetail(id) {
     ytPlayer = new YT.Player("ytp", {
       host: "https://www.youtube-nocookie.com", videoId: yt.id,
       playerVars: { rel: 0, playsinline: 1, modestbranding: 1, start: Math.floor(it.loopStart ?? yt.start ?? 0) },
-      events: { onReady: () => { if (detailId !== id) return; const pl = ytPlayer;
+      events: { onStateChange: (e) => { if (e.data === 1 && music) music.pause(); }, onReady: () => { if (detailId !== id) return; const pl = ytPlayer;
         setupPractice(it, { time: () => pl.getCurrentTime() || 0, seek: (t) => pl.seekTo(t, true), play: () => pl.playVideo(), rate: (r) => pl.setPlaybackRate(r), duration: () => pl.getDuration() || 0 }); } },
     });
     const f = $("#pl iframe"); if (f) f.title = it.title;
-  }
+  } else if (vm && music) music.pause();
 }
 
 /* ---------- Üben: Tempo und Übungsschleife (eigene Videos und YouTube) ---------- */
@@ -1677,16 +1730,16 @@ function confirmDo(title, text, fn, yes = "Löschen") {
 }
 
 /* ---------- Menü ---------- */
-const openMenu = () => {
+const openMenu = async () => {
   const bytes = items.reduce((s, i) => s + (i.videoPath ? i.videoBytes || 0 : 0), 0), n = items.filter((i) => i.videoPath).length;
   $("#storageInfo").textContent = `Eigene Videos: ${n} · ${mb(bytes)} belegt`;
   $("#menuDlg").showModal();
+  const { data } = await sb.from("bachata_songs").select("audio_bytes"); if (data) $("#storageInfo").textContent += ` · Songs: ${data.length} · ${mb(data.reduce((s, r) => s + (+r.audio_bytes || 0), 0))}`;
 };
 $("#menuBtn").addEventListener("click", openMenu);
-$("#navMenu").addEventListener("click", openMenu);
 $("#themeBtn").addEventListener("click", () => {
   const cur = document.documentElement.dataset.theme || "dark";   // EzDance ist dunkel; Hell nur auf ausdrücklichen Wunsch
-  const next = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = next; prefs.theme = next; savePrefs();
+  const next = cur === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = next; prefs.theme = next; savePrefs(); barColor();
 });
 $("#syncBtn").addEventListener("click", async () => { $("#menuDlg").close(); await flush(); await pull(); toast(Object.keys(pending.up).length ? "Noch nicht alles gespeichert. Versuche es gleich nochmal." : "Alles synchronisiert"); });
 $("#logoutBtn").addEventListener("click", async () => { $("#menuDlg").close(); await flush(); await sb.auth.signOut(); });
@@ -1734,14 +1787,6 @@ function removeExamples() {
 }
 $("#loadExamplesBtn").addEventListener("click", loadExamples);
 $("#removeExamplesBtn").addEventListener("click", removeExamples);
-
-// Tab "Musik" (Bachata Musicality) statt "Konto" in der unteren Leiste; Konto bleibt oben erreichbar.
-// Zusammen mit Musicality ausgeliefert (unter /lab/) liegt die Musik eine Ebene höher, auf GitHub Pages unter ./musik/.
-{
-  const musicHref = /\/lab(\/|$)/.test(location.pathname) ? "../" : "musik/";
-  $$(".musiclink").forEach((a) => { a.href = musicHref; a.hidden = false; });
-  $("#navMenu").hidden = true;
-}
 
 renderFilterChips();
 })();
