@@ -77,6 +77,11 @@ try {
   // ---- Töne verschiedener Aufnahmegeräte: Kann dieser Browser sie abspielen?
   for (const f of ["tests/probe.webm", "tests/probe.mp4"]) if (fs.existsSync(path.join(ROOT, f))) note("Dateityp " + f, await a.evaluate(async (b64) => { try { const c = new (window.AudioContext || window.webkitAudioContext)(), d = await c.decodeAudioData(Uint8Array.from(atob(b64), (x) => x.charCodeAt(0)).buffer); return "lesbar, " + d.duration.toFixed(1) + " s"; } catch (e) { return "NICHT lesbar: " + e.message; } }, fs.readFileSync(path.join(ROOT, f)).toString("base64")));
 
+  // ---- Handyvideo (H.264 + AAC) als Songquelle: Ton lesen, auswerten, als MP3 ins Konto
+  if (await a.isVisible("#song")) await a.click("#back"); await a.locator("#musicApp #file").setInputFiles({ name: "Tanzvideo.mov", mimeType: "video/quicktime", buffer: fs.readFileSync(path.join(ROOT, "tests/probe-video.mov")) }); await a.waitForFunction(() => window.__app.S?.title === "Tanzvideo" || /⚠|nicht/.test(document.querySelector("#musicApp").shadowRoot.getElementById("status").textContent)); s = await a.app(song);
+  check("Handyvideo als Songquelle", s.title === "Tanzvideo" && Math.abs(s.bpm - 124) < 1.5, s.title === "Tanzvideo" ? `${s.bpm} BPM, ${s.n} Teile` : await a.textContent("#musicApp #status"));
+  if (s.title === "Tanzvideo") { await a.click("#save"); await a.msg("savemsg", /Gesichert in deinem Konto|⚠/); check("Ton des Videos im Konto", /Gesichert/.test(await a.textContent("#savemsg")), await a.textContent("#savemsg")); await a.click("#back"); }
+
   // ---- Umwandlung in MP3 (WAV, Videos, Chrome-Aufnahmen): läuft der Encoder hier, und bleibt der Ton an seiner Stelle?
   const mp3 = await a.evaluate(async (base) => {
     const SR = 44100, n = SR * 6, v = new DataView(new ArrayBuffer(44 + n * 2)), str = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))), at = [1, 2.5, 4]; str(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, n * 2, true);
