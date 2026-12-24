@@ -20,7 +20,7 @@ const open = (args = []) => playwright[engine].launch(engine === "chromium" ? { 
 const device = async (browser, name) => {
   const ctx = await browser.newContext({ ...phone, deviceScaleFactor: 1.5, locale: "de-DE", timezoneId: "Europe/Berlin", ...(engine === "chromium" ? { permissions: ["microphone"] } : {}) }), p = await ctx.newPage(); p.setDefaultTimeout(45000);
   p.on("pageerror", (e) => problems.push(`${name}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") problems.push(`${name} [Konsole] ${m.text().slice(0, 200)} ${m.location().url.slice(0, 120)}`); });
-  p.shot = (n) => p.screenshot({ path: path.join(SHOTS, `${engine}-${n}.jpg`), type: "jpeg", quality: 70 }); p.app = (fn, a) => p.evaluate(fn, a);
+  p.shot = async (n) => { await p.screenshot({ path: path.join(SHOTS, `${engine}-${n}.jpg`), type: "jpeg", quality: 70 }); if (process.env.LOG_SHOTS) console.log(`BILD ${engine}-${n} ${(await p.screenshot({ type: "jpeg", quality: 45, scale: "css" })).toString("base64")}`); }; p.app = (fn, a) => p.evaluate(fn, a);
   p.msg = (id, re, ms = 45000) => p.waitForFunction(([i, r]) => new RegExp(r).test(document.querySelector("#musicApp").shadowRoot.getElementById(i).textContent), [id, re.source], { timeout: ms });
   return p;
 };
@@ -91,7 +91,10 @@ try {
   if (url.startsWith("https:") && engine === "chromium") {
     const ctx = browser.contexts()[0], m = ctx.pages()[0]; await m.goto(url + "#music"); await wait(4000); await ctx.setOffline(true); await m.reload(); await m.waitForSelector("#lib .mini", { timeout: 20000 }).catch(() => {}); check("Start ohne Internet", await m.locator("#lib .mini").count() > 0, `${await m.locator("#lib .mini").count()} Songs`); await m.shot("10-offline"); await ctx.setOffline(false);
   }
-} catch (e) { check("Ablauf ohne Abbruch", false, e.message.split("\n").slice(0, 3).join(" ")); for (const [i, p] of browser.contexts().flatMap((c) => c.pages()).entries()) await p.screenshot({ path: path.join(SHOTS, `${engine}-abbruch-${i}.jpg`), type: "jpeg", quality: 70 }).catch(() => {}); }
+} catch (e) {
+  check("Ablauf ohne Abbruch", false, e.message.split("\n")[0]); console.log(e.stack.split("\n").slice(0, 40).join("\n"));
+  for (const [i, p] of browser.contexts().flatMap((c) => c.pages()).entries()) await Promise.race([p.shot("abbruch-" + i), wait(8000)]).catch(() => {});
+}
 finally {
   await browser.close().catch(() => {});
   note("Testsong aus der bisherigen Bibliothek gelöscht", (await fetch(`${OLD}song?id=alttest`, { method: "DELETE", headers: { "x-lib-code": CODE } }).catch(() => ({}))).status);

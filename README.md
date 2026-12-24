@@ -10,26 +10,38 @@ Mobile-first Web-App für deine Bachata-Tutorials. Mit Login, damit Lernstand, N
 - **Videos**: YouTube (auch Shorts und mit Startzeit) und Vimeo laufen direkt in der App, mit Spiegeln-Funktion. Instagram, TikTok und ezdance öffnen als Link. Eigene Videos landen privat in der Cloud, dort gibt es auch 0,5× und 0,75× Tempo.
 - **Große Videos**: Die App schneidet auf Wunsch einen Ausschnitt (Von/Bis) und komprimiert im Browser auf 720p oder 480p, bis die Datei unter 48 MB passt. Das läuft in Echtzeit, die App muss dabei offen bleiben. Bei 720p passen ca. 2,5 Minuten in voller Qualität, mit reduzierter Bitrate bis ca. 17 Minuten. Für längere Videos: nicht gelistet auf YouTube hochladen und den Link einfügen.
 - **Teilen**: Als App installiert, kannst du auf Android einen Link aus der YouTube-App direkt an Bachata Lab teilen.
-- **Offline**: Der letzte Stand ist gespeichert, Änderungen werden nachgeladen, sobald wieder Netz da ist.
+- **Offline**: Die App startet auch ohne Internet, der letzte Stand ist gespeichert. Änderungen werden nachgeladen, sobald wieder Netz da ist.
 
-## Musik (Bachata Musicality) unter `musik/`
+## Musik
 
-Der Tab „Musik“ öffnet den Musicality-Analyzer: Song als Datei, per Mikrofon oder als Demo analysieren, mit Derecho/Majao/Mambo-Zeitleiste, Counts und Instrumenten.
-Der Code stammt aus `ggwpmedia/bachata-musicality` (Ordner `web/`) und wird mit `tools/sync-musik.sh /pfad/zu/bachata-musicality` übernommen, nicht hier bearbeitet.
-Songsuche, Audio-Links und die Cloud-Bibliothek laufen über den Cloudflare-Worker von Musicality; sie funktionieren hier, sobald der Worker mit der CORS-Freigabe für `ggwpmedia.github.io` veröffentlicht ist.
+Der Bereich „Musik“ gehört zur App: gleiche Seite, gleiches Design, gleiches Konto. Läuft ein Song und du wechselst zu den Figuren, bleibt unten ein kleiner Player.
+
+- **Song suchen**: Name oder Link von Spotify, YouTube oder Apple Music. Geladen wird die offizielle Hörprobe (30 Sekunden), nie der ganze Song – das lassen die Nutzungsbedingungen der Dienste nicht zu.
+- **Ganzer Song**: als Datei vom Gerät (auch Videos) oder mit dem Mikrofon mitgeschnitten.
+- **Ergebnis**: Derecho/Majao/Mambo-Zeitleiste, Counts 1–8 mit TAP, besondere Stellen, Instrumente einzeln an- und ausschalten. Alles lässt sich korrigieren.
+- **Im Konto**: Analyse, Korrekturen und Audio liegen privat im eigenen Konto und sind auf allen Geräten da, einmal geöffnete Songs auch ohne Internet. Dateien, die nicht jedes Gerät abspielt oder die größer als 12 MB sind, werden beim Speichern in MP3 umgewandelt.
+- **Songs aus der bisherigen Musicality-App**: unter „Meine Songs“ auf „Songs aus Bachata Musicality übernehmen“ tippen und den alten Bibliotheks-Code eingeben.
+
+Der Code für `index.html`, `sw.js`, `vendor/` und `musik/` stammt aus `ggwpmedia/bachata-musicality` (Ordner `web/`) und wird mit `tools/sync-musik.sh /pfad/zu/bachata-musicality` übernommen, nicht hier bearbeitet.
 
 ## Technik
 
 - Eine einzige `index.html` ohne Build-Schritt. Gehostet über GitHub Pages (`.github/workflows/pages.yml`).
-- Cloud: Supabase (Projekt HeimWerk). Tabelle `bachata_tutorials` und privater Bucket `bachata-videos`, beide per Row Level Security pro Konto getrennt. Schema: `supabase/migrations/`.
+- Cloud: Supabase (Projekt HeimWerk). Tabellen `bachata_tutorials`, `bachata_songs`, `bachata_settings` und die privaten Speicher `bachata-videos`, `bachata-audio`, alle per Row Level Security pro Konto getrennt. Schema: `supabase/migrations/`.
+- Songsuche, Hörproben und Übernahme alter Songs: Server-Funktion `bachata-musik` (`supabase/functions/`), nur mit Login erreichbar.
+- Schriften und Supabase-Bibliothek liegen in `vendor/`, die App lädt nichts von fremden Schrift- oder Skript-Servern.
 - Der Publishable Key in `index.html` ist zum Veröffentlichen gedacht. Ohne Login kommt niemand an Daten.
 
 ## Einrichtung
 
-1. **Datenbank**: Inhalt von `supabase/migrations/20261125_bachata_lab_init.sql` im Supabase-Dashboard von HeimWerk unter *SQL Editor* ausführen.
+1. **Datenbank**: Inhalt der Dateien in `supabase/migrations/` in der Reihenfolge der Dateinamen im Supabase-Dashboard von HeimWerk unter *SQL Editor* ausführen.
 2. **Login-Weiterleitung**: Supabase → *Authentication → URL Configuration → Redirect URLs* die App-Adresse hinzufügen, z. B. `https://ggwpmedia.github.io/bachata-lab/`.
 3. **Hosting**: GitHub → *Settings → Pages → Source: GitHub Actions*. Bei privatem Repo braucht GitHub Pages einen bezahlten Plan, sonst das Repo öffentlich stellen (es enthält keine persönlichen Daten).
 
 ## Mehr Speicher
 
 Der Supabase-Free-Plan erlaubt 50 MB pro Datei und 1 GB Speicher insgesamt (geteilt mit HeimWerk). Mit Supabase Pro (ca. 25 $/Monat) sind es 100 GB. Dann im Bucket `bachata-videos` das Dateilimit erhöhen und in `index.html` `MAX_UPLOAD` anpassen.
+
+## Tests
+
+*Actions → Live-Test* prüft den echten Server und bedient die App in Chrome und in der Safari-Technik auf einem Mac: Konto anlegen, Song suchen, speichern, zweites Gerät, Korrektur, Übernahme per Code, Mitschneiden. Dafür entstehen Wegwerf-Konten, die am Ende wieder gelöscht werden. Läuft automatisch auf Arbeits-Branches; von Hand auch gegen die veröffentlichte Adresse.

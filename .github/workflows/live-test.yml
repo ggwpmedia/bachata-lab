@@ -48,6 +48,7 @@ jobs:
       - run: node tests/live-ui.mjs ${{ matrix.browser }} "$APP_URL"
         env:
           APP_URL: ${{ inputs.url }}
+          LOG_SHOTS: ${{ github.event_name == 'push' && '1' || '' }}   # Bilder zusätzlich ins Protokoll schreiben
       - uses: actions/upload-artifact@v4
         if: always()
         with:
