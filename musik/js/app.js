@@ -1,5 +1,5 @@
 import { analyze, toMono22k, channels22k } from "./analyzer.js";
-import { host } from "./host.js";
+import { host, device } from "./host.js";
 import { library, songKey, putAudio, getAudio, adoptDeviceSongs, SCHEMA, cloud, request } from "./store.js";
 import { getCtx, audioMode, createPlayer, clockPlayer } from "./player.js";
 import { CHANNELS, separate } from "./stems.js";
@@ -12,6 +12,7 @@ const RNAME = { Derecho: "Derecho", Majao: "Majao", Mambo: "Mambo", Frei: "Kein 
 const $ = id => host.root.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmt = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+const put = (id, v) => { const e = $(id); if (e.textContent !== v) e.textContent = v; };   // im Bildtakt: nur anfassen, was sich ändert
 const icon = id => `<svg class="icon"><use href="#${id}"/></svg>`;
 // Ladebalken oben auf dem Bildschirm: busy(Text, Anteil 0..1 oder null = läuft), busy() blendet ihn aus
 const busy = (label, frac = null) => {
@@ -32,7 +33,7 @@ const show = v => {
 const idOf = s => "s" + [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
 
 const HINTV = 3;   // Version der KI-Auswertung: steigt, wenn neue Hinweise (z. B. Percussion-Hüllkurven) dazukommen -> gespeicherte Songs werden einmal neu abgeglichen
-let S = null, P = null, G = null, curBuf = null, saved = false, blob = null, server = false, lastSec = -2, editSec = -1, loopOn = false, sepBusy = false, oneAll = true;
+let S = null, P = null, G = null, curBuf = null, saved = false, blob = null, server = false, lastSec = -2, editSec = -1, sepBusy = false, oneAll = true;
 
 // ============================================================ Songs erzeugen
 async function decode(b) {
@@ -269,14 +270,14 @@ async function openSong(song, audioBlob, isSaved, buf) {
       if (isSaved) library.save(song);
     } catch { busy(); /* ohne geht es auch */ }
   }
-  kiWasMine = false; kiDone = false; P?.stop?.(); S = deriveStructure(song); S.events ||= []; if (inCloud(S.id)?.stems) S.stems = "cloud"; S.anchors ||= []; G = grid(S); blob = audioBlob; saved = isSaved; lastSec = -2; editSec = -1; S.mix = { on: S.mix?.on || {} };
+  kiWasMine = false; kiDone = false; P?.close(); S = deriveStructure(song); S.events ||= []; if (inCloud(S.id)?.stems) S.stems = "cloud"; S.anchors ||= []; G = grid(S); blob = audioBlob; saved = isSaved; lastSec = -2; editSec = -1; S.mix = { on: S.mix?.on || {} };
   curBuf = buf; P = curBuf ? createPlayer(curBuf) : clockPlayer(S.duration);
   show("song"); scrollY(0);
-  $("title").value = S.title; $("artist").value = S.artist || ""; $("bpmbadge").textContent = Math.round(S.bpm) + " BPM"; $("lenbadge").textContent = fmt(S.duration);
+  $("title").value = S.title; $("artist").value = S.artist || ""; $("lenbadge").textContent = fmt(S.duration);
   $("cover").src = S.cover || NOCOVER; $("fx-msg").textContent = ""; saveMsg("");
   renderPartial(); $("notes").innerHTML = (S.notes || []).filter(n => $("partial").hidden || !n.startsWith("Nur ein Ausschnitt")).map(n => "⚠ " + esc(n)).join("<br>");
   $("instr").hidden = P.kind !== "audio"; $("mixprog").textContent = ""; $("fx-reset").hidden = !blob;
-  setLoop(false); setPlayIcon(false, true); oneAll = !S.anchors.length; paintScope();
+  loopMode = 0; paintPractice(); setPlayIcon(false, true); oneAll = !S.anchors.length; paintScope();
   renderSave(); renderAll(); renderToggles(); renderRemarks(); buildDots($("counts")); phrasingKey = ""; $("remarkform").hidden = true; $("remarkbar").hidden = false; renderKI();
   if (P.kind === "clock") $("next").textContent = "Kein Audio gespeichert: ▶ drücken, wenn der Song in deiner Musik-App startet.";
 }
@@ -311,7 +312,7 @@ $("save").onclick = async () => {
   // Der ganze Song ersetzt die vorher gespeicherte Hörprobe, außer es stecken Korrekturen oder Anmerkungen darin
   const old = !S?.partial && library.all().find(s => s.partial && s.key === S.key && !["file", "live"].includes(s.source) && !s.manual && !s.remarks?.length); if (old) removeSong(old.id);
 };
-$("back").onclick = () => { P?.stop?.(); P = null; tell(); show("home"); renderLib(); if (cloud.on) syncCloud(); };
+$("back").onclick = () => { P?.close(); P = null; tell(); show("home"); renderLib(); if (cloud.on) syncCloud(); };
 for (const f of ["title", "artist"]) $(f).onchange = () => {
   const v = $(f).value.trim(); if (f === "title" && !v) { $(f).value = S.title; return; }
   S[f] = v; S.key = songKey(S.artist, S.title); persist(); $("fx-msg").textContent = "✓ Umbenannt.";
@@ -320,7 +321,7 @@ for (const f of ["title", "artist"]) $(f).onchange = () => {
 let playIcon = null;
 function setPlayIcon(p, force) { if (p === playIcon && !force) return; playIcon = p; $("play").innerHTML = icon(p ? "i-pause" : "i-play"); }
 const rc = r => RHYTHM_COLORS[r] || RHYTHM_COLORS.Frei;
-function renderAll() { $("meta").textContent = metaText(); renderBars(); renderAufbau(); renderEvents(); }
+function renderAll() { $("meta").textContent = metaText(); paintBpm(); renderBars(); renderAufbau(); renderEvents(); }
 // Zwei Zeitleisten untereinander: Rhythmus (benachbarte gleiche Abschnitte verschmelzen) und Songteile; Breite = Länge in Counts.
 function renderBars() {
   const rb = $("rhythmbar"), pb = $("partbar"), D = S.duration, pct = t => Math.max(0, Math.min(100, t / D * 100)); rb.innerHTML = ""; pb.innerHTML = "";
@@ -403,11 +404,11 @@ $("fx-split").onclick = () => { const k = curBeat(); edit(() => splitAt(S, k), "
 
 const playFrom = async t => { await P.seek(Math.max(0, t)); if (!P.playing()) await P.toggle(); };   // Tipp = abspielen
 // Was man gerade hört, liegt um die Ausgabe-Verzögerung (z. B. Bluetooth) hinter der Abspielposition.
-const lat = () => { if (P?.kind !== "audio" || !P.playing()) return 0; const c = getCtx(); return Math.min(0.5, (c.outputLatency || 0) + (c.baseLatency || 0)); };
-const heard = () => Math.max(0, P.time() - lat());
+const lat = () => { if (P?.kind !== "audio" || !P.playing()) return 0; const c = getCtx(); return (Math.min(0.5, (c.outputLatency || 0) + (c.baseLatency || 0)) + P.latency()) * P.rate(); };
+const heard = () => { const h = P.time() - lat(), l = P.loop(); return Math.max(0, l && h < l[0] - 0.005 ? h + l[1] - l[0] : h); };   // in der Schleife: gehört wird noch ihr Ende
 const curBeat = () => beatAt(S, heard());
 function edit(fn, msg) {
-  fn(); G = grid(S); lastSec = -2; phrasingKey = ""; S.manual = true; persist();
+  fn(); G = grid(S); lastSec = -2; phrasingKey = ""; S.manual = true; persist(); P.setLoop(null);   // Schleife gleich am neuen Raster ausrichten
   renderAll(); $("fx-msg").textContent = "✓ " + msg;
 }
 const metaText = () => `${S.bpm} BPM · ${fmt(S.duration)} · ${S.sections.length} Teile · ${S.manual ? "von dir korrigiert" : "automatisch erkannt (Sicherheit " + Math.round(S.confidence * 100) + " %)"}`;
@@ -440,8 +441,66 @@ $("prevsec").onclick = () => { const i = secIdx(), s = S.sections[Math.max(0, i)
 $("nextsec").onclick = () => { const i = secIdx(), n = S.sections[i + 1]; P.seek(n ? n.start_time : Math.max(0, S.duration - 0.5)); };
 $("prevph").onclick = () => { const k = curBeat(), p = posOfBeat(S, k, G); P.seek(beatTime(k - p.start < 2 ? posOfBeat(S, p.start - 1, G).start : p.start)); };
 $("nextph").onclick = () => P.seek(beatTime(nextPhraseBeat(S, curBeat())));
-const setLoop = on => { loopOn = on; $("loop").classList.toggle("on", on); $("loop").setAttribute("aria-pressed", on); };
-$("loop").onclick = () => setLoop(!loopOn);
+
+// ---- Üben: langsamer bei gleicher Tonhöhe, Teil oder 8er-Phrase wiederholen, hörbare Counts. Die Schleife selbst läuft im Player.
+const LOOPS = [["", "Wiederholen ist aus."], ["Teil", "Der aktuelle Teil wird wiederholt."], ["8", "Die aktuelle Phrase (8 Counts) wird wiederholt."]];
+let loopMode = 0, clickOn = device.get("click", false), clicks = [];
+const comma = n => String(n).replace(".", ",");
+const paintBpm = () => { const r = P?.rate() ?? 1; $("bpmbadge").textContent = Math.round(S.bpm * r) + " BPM" + (r < 1 ? ` (${comma(r)}×)` : ""); };
+function paintPractice(msg = "") {
+  const r = P?.rate() ?? 1, mark = (b, on, cls = "primary") => { b.classList.toggle(cls, on); b.setAttribute("aria-pressed", on); };
+  $("practice").hidden = $("loop").hidden = P?.kind !== "audio"; $("practicemsg").textContent = msg;
+  paintBpm();
+  $("speed").querySelectorAll("button").forEach(b => mark(b, +b.dataset.r === r)); $("loops").querySelectorAll("button").forEach(b => mark(b, +b.dataset.l === loopMode)); mark($("clickbtn"), clickOn);
+  mark($("loop"), loopMode > 0, "on"); $("loop").dataset.mode = LOOPS[loopMode][0]; $("loop").title = LOOPS[loopMode][1]; $("loop").setAttribute("aria-label", "Wiederholen: " + (["aus", "aktueller Teil", "aktuelle Phrase"][loopMode]));
+}
+$("speed").onclick = async e => {
+  const r = +e.target.closest("[data-r]")?.dataset.r; if (!r || !P) return; const kept = await P.setRate(r);
+  paintPractice(r === 1 ? "" : kept ? `Tempo ${comma(r)}×, die Tonhöhe bleibt gleich.` : `Tempo ${comma(r)}×. Dieser Browser kann die Tonhöhe nicht halten, es klingt tiefer.`);
+};
+$("clickbtn").onclick = () => { clickOn = !clickOn; device.set("click", clickOn); paintPractice(clickOn ? "Du hörst jeden Count: die 1 hoch, die 5 mittel, die anderen leise." : ""); };
+// Bereich der Schleife um die Stelle t; kurz vor einer Grenze zählt schon der nächste Teil (Teilanfänge sind auf Millisekunden gerundet)
+function loopRange(t) {
+  const B = S.beats, k = beatAt(S, t + 0.03), at = i => B[i] ?? S.duration; if (k < G.first || k >= G.end) return null;
+  if (loopMode === 2) { const p = posOfBeat(S, k, G); return [at(p.start), at(p.start + p.len)]; }
+  const sec = S.sections[sectionIndexAt(S, k)]; return sec ? [at(sec.start_beat), at(sec.end_beat)] : null;
+}
+function setLoopMode(m) {
+  loopMode = m; P.setLoop(null); const r = m && loopRange(heard()), raw = P.time();
+  if (r) { P.setLoop(r); if (raw >= r[1]) P.seek(r[0]); }
+  paintPractice(LOOPS[m][1]);
+}
+$("loops").onclick = e => { const m = +e.target.closest("[data-l]")?.dataset.l; if (m && P) setLoopMode(loopMode === m ? 0 : m); };
+$("loop").onclick = () => setLoopMode((loopMode + 1) % 3);   // aus -> aktueller Teil -> aktuelle Phrase -> aus
+// Klicks 0,2 s im Voraus planen; was nach Pause, Sprung oder Tempowechsel nicht mehr passt, wieder verwerfen
+function click(when, count) {
+  const c = getCtx(), o = c.createOscillator(), g = c.createGain(), [f, v] = count === 1 ? [1568, 0.5] : count === 5 ? [1175, 0.32] : [880, 0.16];
+  o.frequency.value = f; g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(v, when + 0.002); g.gain.exponentialRampToValueAtTime(0.0005, when + 0.05);
+  o.connect(g); g.connect(c.destination); o.start(when); o.stop(when + 0.06); return { when, count, off: () => g.disconnect() };
+}
+function scheduleClicks() {
+  if (!clicks.length && !(clickOn && P?.playing())) return;
+  const now = getCtx().currentTime, plan = []; clicks = clicks.filter(x => x.when > now);
+  if (clickOn && P?.kind === "audio" && P.playing()) {
+    const B = S.beats, t = P.time() - P.latency() * P.rate(), loop = P.loop(); let k = beatAt(S, t); if (B[k] < t) k++;
+    for (let n = 0; n < 4 && k < B.length; n++, k++) {
+      if (loop && B[k] >= loop[1] - 0.005) k = beatAt(S, loop[0] + 0.005);
+      const when = P.ctxTimeOf(B[k]) + P.latency(); if (when > now + 0.2) break; plan.push([when, posOfBeat(S, k, G).count]);
+    }
+  }
+  const same = (x, [w, c]) => Math.abs(x.when - w) < 0.01 && x.count === c;
+  clicks = clicks.filter(x => plan.some(p => same(x, p)) || x.off()); for (const p of plan) if (!clicks.some(x => same(x, p))) clicks.push(click(Math.max(p[0], now), p[1]));
+}
+// Kurze Erklärung zum aktuellen Teil: was man hört und wofür der Teil typisch ist
+const TIPS = {
+  Derecho: "Güira auf allen Achteln, gleichmäßiger Grundrhythmus. Typisch für Grundschritt, Führung und ruhigere Figuren.",
+  Majao: "Güira und Bongo auf den Schlägen, mehr Kraft. Typisch für größere, betonte Bewegungen.",
+  Mambo: "Instrumentaler Höhepunkt, die Gitarre führt. Raum für Footwork, Shines und Spielereien.",
+  Intro: "Die Band setzt ein. Ankommen, Verbindung aufbauen, auf die erste 1 warten.",
+  Break: "Pause in der Musik. Stehen bleiben, eine Pose halten oder die Stille tanzen.",
+  Outro: "Der Song klingt aus. Zeit für ein schönes Ende.",
+};
+const tipFor = sec => sec.rhythm !== "Frei" ? TIPS[sec.rhythm] : TIPS[sec.type] || "Kein fester Rhythmus in diesem Teil.";
 // Leertaste = Abspielen/Pause, außer beim Tippen oder auf einem Knopf (hier oder in der umgebenden Seite)
 document.addEventListener("keydown", e => {
   const at = host.root.activeElement || document.activeElement;
@@ -508,30 +567,30 @@ function tell() {
   if (on && !awake) navigator.wakeLock?.request("screen").then(w => { awake = w; w.onrelease = () => { awake = null; }; if (!P?.playing()) w.release(); }, () => {}); else if (!on) awake?.release();
 }
 function frame() {
-  tell(); if (!host.visible() && !P?.playing()) return;
+  tell(); scheduleClicks(); if (!host.visible() && !P?.playing()) return;
   if (view === "song" && S && P) {
     const raw = P.time(), t = heard(), B = S.beats, lo = beatAt(S, t);
     setPlayIcon(P.playing());
     const si = lo < G.first || lo >= G.end ? -1 : sectionIndexAt(S, lo), sec = S.sections[si];
-    if (loopOn && sec && P.playing() && raw >= sec.end_time - 0.03) { P.seek(sec.start_time); return; }
+    if (loopMode && !P.loop()) { const r = loopRange(raw); if (r && raw < r[1]) P.setLoop(r); }   // nach einem Sprung: Schleife an der neuen Stelle
     const x = Math.max(0, Math.min(100, raw / S.duration * 100)) + "%";
     for (const id of ["rhythmbar", "partbar"]) { const ph = $(id).querySelector(".ph"); if (ph) ph.style.left = x; }
-    $("seekfill").style.width = x; $("seekknob").style.left = x; $("seekcur").textContent = fmt(raw);
+    $("seekfill").style.width = x; $("seekknob").style.left = x; put("seekcur", fmt(raw));
     if (si !== lastSec) {
       lastSec = si;
       for (const id of ["rhythmbar", "partbar"]) $(id).querySelectorAll(".blk").forEach(b => b.classList.toggle("on", si >= +b.dataset.from && si <= +b.dataset.to));
       $("aufbau").querySelectorAll(".li").forEach(li => li.classList.toggle("on", +li.dataset.i === si));
     }
-    if (!sec) { $("fw").textContent = lo < G.first ? "Auftakt" : "Ende"; $("fw").style.color = "var(--ink-2)"; $("partnow").textContent = ""; $("phrasing").innerHTML = ""; phrasingKey = ""; if (P.kind !== "clock" || P.playing()) $("next").textContent = ""; paintCounts($("counts"), 0); return; }
-    $("main").style.setProperty("--fw", rc(sec.rhythm)); $("fw").style.color = ""; $("fw").textContent = sec.rhythm === "Frei" ? sec.type : sec.rhythm; 
+    if (!sec) { put("fw", lo < G.first ? "Auftakt" : "Ende"); $("fw").style.color = "var(--ink-2)"; put("partnow", ""); put("fwtip", lo < G.first ? "Gleich geht es los, die erste 1 kommt." : ""); $("phrasing").innerHTML = ""; phrasingKey = ""; if (P.kind !== "clock" || P.playing()) put("next", ""); paintCounts($("counts"), 0); return; }
+    $("main").style.setProperty("--fw", rc(sec.rhythm)); $("fw").style.color = ""; put("fw", sec.rhythm === "Frei" ? sec.type : sec.rhythm); put("fwtip", tipFor(sec));
     const pos = posOfBeat(S, lo, G), phr = pos.phrase - 1, tags = {};
     for (const e of S.events) if (e.phrase === phr) tags[e.count] = e.kind;
     const key = si + ":" + sec.n_phrases + ":" + sec.start_beat + ":" + G.starts.length;
     if (key !== phrasingKey) { phrasingKey = key; $("phrasing").innerHTML = '<div class="pill">' + Array.from({ length: sec.n_phrases }, (_, i) => { const p = sec.start_phrase + i, short = (G.starts[p + 1] ?? G.end) - G.starts[p] < 8; return `<div class="dot8${short ? " short" : ""}">${i + 1}</div>`; }).join("") + "</div>"; }
-    const cur = phr - sec.start_phrase, line = (sec.rhythm === "Frei" ? "" : sec.type + " · ") + `Phrase ${cur + 1} von ${sec.n_phrases}`; if ($("partnow").textContent !== line) $("partnow").textContent = line; [...$("phrasing").firstChild.children].forEach((d, i) => { d.classList.toggle("on", i === cur); });
+    const cur = phr - sec.start_phrase, line = (sec.rhythm === "Frei" ? "" : sec.type + " · ") + `Phrase ${cur + 1} von ${sec.n_phrases}`; put("partnow", line); [...$("phrasing").firstChild.children].forEach((d, i) => { d.classList.toggle("on", i === cur); });
     paintCounts($("counts"), pos.count, tags, pos.len);
     const ne = S.events.find(e => e.beat > lo), ns = S.sections[si + 1];
-    $("next").textContent = `Takt ${pos.takt}` + (ne ? ` · ${TAG[ne.kind]} in ${ne.beat - lo} Counts` : "") + (ns ? ` · ${ns.rhythm === "Frei" ? ns.type : ns.rhythm} in ${ns.start_beat - lo}` : "");
+    put("next", `Takt ${pos.takt}` + (ne ? ` · ${TAG[ne.kind]} in ${ne.beat - lo} Counts` : "") + (ns ? ` · ${ns.rhythm === "Frei" ? ns.type : ns.rhythm} in ${ns.start_beat - lo}` : ""));
   }
   if (view === "live" && live) paintLive();
 }

@@ -1,18 +1,18 @@
 // Live mitschneiden: Mikrofon -> Merkmale (gleiche Pipeline wie bei Dateien) -> alle paar Sekunden komplette Neu-Analyse
 // des bisher Gehörten. Nach dem Song liegt die ganze Struktur vor und kann gespeichert werden.
-import { FrameExtractor, analyzeFeatures, SR, HOP, N, NMEL } from "./analyzer.js";
+import { FrameExtractor, LowBandStream, analyzeFeatures, SR, HOP, N, NMEL } from "./analyzer.js";
 
 export class Live {
   constructor() { this.fx = new FrameExtractor(); this.reset(); }
   reset() {
     this.pend = new Float32Array(N * 8); this.plen = 0; this.fed = 0;
     this.on = []; this.low = []; this.rms = []; this.br = []; this.ce = []; this.dbs = []; this.prevDb = null; this.prevLow = 0;
-    this.result = null; this.lastRun = 0; this.level = 0;
+    this.result = null; this.lastRun = 0; this.level = 0; this.lowS = new LowBandStream();   // Tiefen für die Bass-Erkennung der 1
   }
   get time() { return this.fed / SR; }
   feed(x) {
     if (this.plen + x.length > this.pend.length) { const n = new Float32Array((this.plen + x.length) * 2); n.set(this.pend.subarray(0, this.plen)); this.pend = n; }
-    this.pend.set(x, this.plen); this.plen += x.length; this.fed += x.length;
+    this.pend.set(x, this.plen); this.plen += x.length; this.fed += x.length; this.lowS.feed(x);
     let pos = 0;
     while (this.plen - pos >= N) { this._frame(pos); pos += HOP; }
     this.pend.copyWithin(0, pos, this.plen); this.plen -= pos;
@@ -27,7 +27,7 @@ export class Live {
   }
   analyzeNow() {
     const T = this.rms.length, db = new Float32Array(T * NMEL); this.dbs.forEach((d, i) => db.set(d, i * NMEL));
-    try { this.result = analyzeFeatures({ T, db, rms: Float64Array.from(this.rms), cent: Float64Array.from(this.ce), bright: Float64Array.from(this.br), onset: Float64Array.from(this.on), lowEnv: Float64Array.from(this.low) }, T * HOP / SR); }
+    try { this.result = analyzeFeatures({ T, db, rms: Float64Array.from(this.rms), cent: Float64Array.from(this.ce), bright: Float64Array.from(this.br), onset: Float64Array.from(this.on), lowEnv: Float64Array.from(this.low), low: this.lowS.low }, T * HOP / SR); }
     catch (e) { /* noch zu wenig Material */ }
     return this.result;
   }

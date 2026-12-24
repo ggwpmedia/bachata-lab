@@ -36,7 +36,7 @@ jobs:
       matrix:
         include:
           - { os: ubuntu-latest, browser: chromium }
-          - { os: macos-latest, browser: webkit }
+          - { os: macos-15-intel, browser: webkit }   # macos-latest (ARM) ist oft lange ausgebucht
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

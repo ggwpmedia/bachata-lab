@@ -94,16 +94,27 @@ function fitGrid(env, duration) {
 
 // ---------- Bass aus dem Mix: Tiefpass (~140 Hz, zweimal 2. Ordnung, vor- und rückwärts = ohne Verzögerung), dann auf 1378 Hz verkleinert.
 // Daraus der Basston je Schlag - er wechselt am Taktanfang und bleibt über zwei Takte gleich, wenn beide zur selben 8er-Phrase gehören.
-const LOW_DEC = 16;
+const LOW_DEC = 16, LOW_K = Math.tan(Math.PI * 140 / SR), LOW_Q = [0.5412, 1.3066];   // Butterworth 4. Ordnung als zwei Biquads
+const biquad = Q => { const k = LOW_K, n = 1 / (1 + k / Q + k * k), b0 = k * k * n; return { b0, b1: 2 * b0, b2: b0, a1: 2 * (k * k - 1) * n, a2: (1 - k / Q + k * k) * n }; };
 function lowBand(y) {
-  const w = Math.tan(Math.PI * 140 / SR), q = [0.5412, 1.3066];                // Butterworth 4. Ordnung als zwei Biquads
   let x = Float64Array.from(y);
-  for (const Q of q) for (const dir of [1, -1]) {
-    const k = w, n = 1 / (1 + k / Q + k * k), b0 = k * k * n, b1 = 2 * b0, b2 = b0, a1 = 2 * (k * k - 1) * n, a2 = (1 - k / Q + k * k) * n;
+  for (const Q of LOW_Q) for (const dir of [1, -1]) {
+    const { b0, b1, b2, a1, a2 } = biquad(Q);
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0; const L = x.length;
     for (let j = 0; j < L; j++) { const i = dir > 0 ? j : L - 1 - j, v = x[i], o = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = o; x[i] = o; }
   }
   const out = new Float32Array(Math.floor(x.length / LOW_DEC)); for (let i = 0; i < out.length; i++) out[i] = x[i * LOW_DEC]; return out;
+}
+// Dasselbe fortlaufend für den Live-Modus (nur vorwärts gefiltert: wenige Millisekunden Verzögerung, für den Basston egal)
+export class LowBandStream {
+  constructor() { this.st = LOW_Q.map(Q => ({ ...biquad(Q), x1: 0, x2: 0, y1: 0, y2: 0 })); this.n = 0; this.out = new Float32Array(1 << 16); this.len = 0; }
+  feed(x) {
+    for (let j = 0; j < x.length; j++) {
+      let v = x[j]; for (const s of this.st) { const o = s.b0 * v + s.b1 * s.x1 + s.b2 * s.x2 - s.a1 * s.y1 - s.a2 * s.y2; s.x2 = s.x1; s.x1 = v; s.y2 = s.y1; s.y1 = o; v = o; }
+      if (this.n++ % LOW_DEC === 0) { if (this.len === this.out.length) { const o = new Float32Array(this.out.length * 2); o.set(this.out); this.out = o; } this.out[this.len++] = v; }
+    }
+  }
+  get low() { return this.out.subarray(0, this.len); }
 }
 // Wie count_hint in tools/stems_local.py (dort mit der KI-Bass-Spur): {bar: 0-3, phase: 0-7} oder Teile davon, sonst null.
 function bassCount(low, bt) {

@@ -1,7 +1,7 @@
 // Service Worker: macht Bachata Lab installierbar und hält App und Musik-Ansicht offline verfügbar.
 // Netz zuerst, damit Updates sofort ankommen ("no-cache": beim Server nachfragen, sonst passen die Dateien nach einem Update kurz nicht zusammen).
 // Ohne Netz oder bei sehr langsamer Verbindung kommt alles aus dem Cache. Daten, Videos und Audio laufen unverändert übers Netz.
-const CACHE = "bachatalab-v8";
+const CACHE = "bachatalab-v9";
 const MUSIC = /\/lab\/$/.test(new URL("./", self.location).pathname) ? "../" : "musik/";   // unter /lab/ liegt die Musik-App eine Ebene höher
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",
   "vendor/supabase.js", "vendor/fonts.css", "vendor/sora-latin.woff2", "vendor/sora-latin-ext.woff2", "vendor/jetbrains-mono-latin.woff2"];
