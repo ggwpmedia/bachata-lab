@@ -1,5 +1,6 @@
 import { analyze, toMono22k, channels22k } from "./analyzer.js";
 import { host, device } from "./host.js";
+import { isVideo, soundTrack } from "./videoton.js";
 import { library, songKey, putAudio, getAudio, adoptDeviceSongs, SCHEMA, cloud, request } from "./store.js";
 import { getCtx, audioMode, createPlayer, clockPlayer } from "./player.js";
 import { CHANNELS, separate } from "./stems.js";
@@ -59,8 +60,13 @@ async function songFromBlob(b, meta) {
   return { buf, song: { ...res, id: meta.id || idOf(songKey(artist, title) + res.duration), key: songKey(artist, title), title, artist, cover: meta.cover || null, source: meta.source || "file", stems: meta.stems || null, mix: { on: {} }, v: SCHEMA } };
 }
 async function openNew(b, meta) {
-  try { const { song, buf } = await songFromBlob(b, meta); status(""); await openSong(song, b, false, buf); busy(); return true; }
-  catch (e) { console.error(e); busy(); status("⚠ " + (e?.message || "Analyse fehlgeschlagen."), true); show("home"); return false; }
+  try {
+    if (isVideo(b)) {   // aus Videos nur die Tonspur weiterverwenden: große Handyvideos passen nicht in den Speicher
+      busy("Hole den Ton aus dem Video …", 0.01); const sound = await soundTrack(b).catch(() => null);
+      if (!sound && b.size > 250 * 1048576) throw new Error("Aus diesem Video lässt sich der Ton nicht holen, und zum Laden ist es zu groß. Bitte eine Audiodatei (MP3, M4A) verwenden."); b = sound || b;
+    }
+    const { song, buf } = await songFromBlob(b, meta); status(""); await openSong(song, b, false, buf); busy(); return true;
+  } catch (e) { console.error(e); busy(); status("⚠ " + (e?.message || "Analyse fehlgeschlagen."), true); show("home"); return false; }
 }
 const nameOf = f => (f.name || "Unbenannt").replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
 function pickFile(input, metaOf) {
