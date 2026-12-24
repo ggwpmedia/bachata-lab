@@ -2,7 +2,7 @@
 // Legt zwei Wegwerf-Konten an und löscht sie am Ende samt allen Dateien wieder.   Aufruf: node tests/live-backend.mjs
 import fs from "node:fs";
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const URL_ = html.match(/SUPABASE_URL = "([^"]+)"/)[1], KEY = html.match(/SUPABASE_KEY = "([^"]+)"/)[1];
+const URL_ = process.env.SUPABASE || html.match(/SUPABASE_URL = "([^"]+)"/)[1], KEY = html.match(/SUPABASE_KEY = "([^"]+)"/)[1];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 const check = (name, ok, info = "") => { console.log(`${ok ? "ok    " : "FEHLER"} ${name}${info ? "  – " + info : ""}`); if (!ok) bad++; };
@@ -22,10 +22,15 @@ export async function signUp(tag) {
   }
   throw new Error("Kein Testkonto möglich");
 }
+// Alle Dateien eines Kontos (Videos liegen je Figur in einem Unterordner; Ordner haben keine id)
+export async function files(user, bucket, prefix = user.id) {
+  const list = await call(`/storage/v1/object/list/${bucket}`, post({ prefix, limit: 1000 }, user.token)), out = [];
+  for (const f of Array.isArray(list.body) ? list.body : []) out.push(...(f.id ? [`${prefix}/${f.name}`] : await files(user, bucket, `${prefix}/${f.name}`)));
+  return out;
+}
 export async function cleanUp(user) {
   for (const bucket of ["bachata-audio", "bachata-videos"]) {
-    const list = await call(`/storage/v1/object/list/${bucket}`, post({ prefix: user.id, limit: 1000 }, user.token));
-    const names = (Array.isArray(list.body) ? list.body : []).map((f) => `${user.id}/${f.name}`);
+    const names = await files(user, bucket);
     if (names.length) await call(`/storage/v1/object/${bucket}`, { method: "DELETE", token: user.token, headers: { "content-type": "application/json" }, body: JSON.stringify({ prefixes: names }) });
   }
   return call("/functions/v1/delete-account", post({}, user.token));

@@ -1385,19 +1385,23 @@ async function openDetail(id) {
     const ld = $("#vidLoad");
     if (error || !data) { if (ld) ld.textContent = "Video konnte nicht geladen werden."; return; }
     v.addEventListener("play", () => music && music.pause());
-    v.src = data.signedUrl; v.addEventListener("loadeddata", () => ld && ld.remove(), { once: true });
+    v.addEventListener("loadeddata", () => ld && ld.remove(), { once: true });
+    v.addEventListener("error", () => { if (ld && v.src) ld.innerHTML = `<div>${navigator.onLine ? "Dieser Browser kann das Video nicht abspielen." : "Ohne Internet lassen sich eigene Videos nicht abspielen."}<br><a href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Video direkt öffnen</a></div>`; }, { once: true });
+    v.src = data.signedUrl;
   } else if (yt) {
     const plain = () => { const el = $("#ytp"); if (el) el.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.id)}?rel=0&playsinline=1${yt.start ? "&start=" + yt.start : ""}" title="${esc(it.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       const h = $("#loopHint"); if (h) h.textContent = "Tempo und Übungsschleife sind gerade nicht verfügbar, weil der YouTube-Player nicht geladen werden konnte."; };
-    const ok = await loadYT();
+    const ok = await loadYT(); let ready = false;
     if (detailId !== id || !$("#ytp")) return;
     if (!ok) { plain(); return; }
-    ytPlayer = new YT.Player("ytp", {
+    const hint = $("#loopHint"), normal = hint.textContent, YTERR = "Dieses Video gibt es nicht mehr oder es darf nur auf YouTube selbst laufen. Unter „Bearbeiten“ kannst du ein anderes eintragen.";
+    const mine = ytPlayer = new YT.Player("ytp", {
       host: "https://www.youtube-nocookie.com", videoId: yt.id,
       playerVars: { rel: 0, playsinline: 1, modestbranding: 1, start: Math.floor(it.loopStart ?? yt.start ?? 0) },
-      events: { onStateChange: (e) => { if (e.data === 1 && music) music.pause(); }, onReady: () => { if (detailId !== id) return; const pl = ytPlayer;
+      events: { onStateChange: (e) => { if (e.data === 1 && music) music.pause(); }, onError: () => { hint.textContent = YTERR; }, onReady: () => { if (detailId !== id) return; const pl = ytPlayer; ready = true; if (hint.textContent !== YTERR) hint.textContent = normal;
         setupPractice(it, { time: () => pl.getCurrentTime() || 0, seek: (t) => pl.seekTo(t, true), play: () => pl.playVideo(), rate: (r) => pl.setPlaybackRate(r), duration: () => pl.getDuration() || 0 }); } },
     });
+    setTimeout(() => { if (ytPlayer === mine && !ready && hint.textContent === normal) hint.textContent = navigator.onLine ? "Der YouTube-Player antwortet nicht. Tempo und Übungsschleife gehen erst, wenn er geladen ist." : "Ohne Internet lassen sich YouTube-Videos nicht abspielen."; }, 10000);
     const f = $("#pl iframe"); if (f) f.title = it.title;
   } else if (vm && music) music.pause();
 }

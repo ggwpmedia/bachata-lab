@@ -1,32 +1,11 @@
 // Bedient die echte App im Browser gegen das echte Supabase: Konto anlegen, Song suchen, Hörprobe, Datei, Instrumente, zweites Gerät,
 // Übernahme aus der bisherigen Musicality-Bibliothek, Mitschneiden. Wegwerf-Konten und -Songs werden am Ende gelöscht.
 //   node tests/live-ui.mjs chromium|webkit [Adresse der App]      (ohne Adresse: die Dateien dieses Checkouts über einen lokalen Server)
-import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import * as playwright from "playwright";
-import { signUp, cleanUp } from "./live-backend.mjs";
+import fs from "node:fs"; import path from "node:path";
+import { signUp, cleanUp } from "./live-backend.mjs"; import { engine, ROOT, url, wait, check, note, open, device, enter, tokenOf, finish } from "./live-common.mjs";
 
-const [engine = "chromium", given = ""] = process.argv.slice(2), ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), SHOTS = path.join(ROOT, "shots"); fs.mkdirSync(SHOTS, { recursive: true });
 const OLD = "https://bachata-musicality-staging.hello-gameofjones.workers.dev/api/lib/", CODE = "labtest-" + crypto.randomUUID().slice(0, 12), DEMO = fs.readFileSync(path.join(ROOT, "musik/demo/demo-bachata.mp3"));
-let bad = 0, url = given; const wait = (ms) => new Promise((r) => setTimeout(r, ms)), problems = [];
-const check = (name, ok, info = "") => { console.log(`${ok ? "ok    " : "FEHLER"} ${name}${info ? "  – " + String(info).replace(/\s+/g, " ").slice(0, 220) : ""}`); if (!ok) bad++; };
-const note = (name, info) => console.log(`info   ${name}  – ${String(info).slice(0, 220)}`);
-if (!url) {
-  const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".mp3": "audio/mpeg", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
-  await new Promise((ok) => http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/^\/bachata-lab/, "")); if (f.endsWith("/")) f += "index.html"; if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(r); }).listen(8099, "127.0.0.1", ok));
-  url = "http://localhost:8099/bachata-lab/";
-}
-const phone = engine === "webkit" ? playwright.devices["iPhone 14"] : playwright.devices["Pixel 7"];
-const open = (args = []) => playwright[engine].launch(engine === "chromium" ? { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", ...args] } : {});
-const device = async (browser, name) => {
-  const ctx = await browser.newContext({ ...phone, deviceScaleFactor: 1.5, locale: "de-DE", timezoneId: "Europe/Berlin", ...(engine === "chromium" ? { permissions: ["microphone"] } : {}) }), p = await ctx.newPage(); p.setDefaultTimeout(45000);
-  p.on("pageerror", (e) => problems.push(`${name}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") problems.push(`${name} [Konsole] ${m.text().slice(0, 200)} ${m.location().url.slice(0, 120)}`); });
-  p.shot = async (n) => { await p.screenshot({ path: path.join(SHOTS, `${engine}-${n}.jpg`), type: "jpeg", quality: 70 }); if (process.env.LOG_SHOTS) console.log(`BILD ${engine}-${n} ${(await p.screenshot({ type: "jpeg", quality: 45, scale: "css" })).toString("base64")}`); }; p.app = (fn, a) => p.evaluate(fn, a);
-  p.msg = (id, re, ms = 45000) => p.waitForFunction(([i, r]) => new RegExp(r).test(document.querySelector("#musicApp").shadowRoot.getElementById(i).textContent), [id, re.source], { timeout: ms });
-  return p;
-};
-const enter = async (p, mail, pw, isNew) => { await p.goto(url); await p.waitForSelector("#authView:not([hidden])"); if (isNew) await p.click("#authToggle"); await p.fill("#aEmail", mail); await p.fill("#aPw", pw); await p.click("#authSubmit"); await p.waitForSelector("#appView:not([hidden])"); };
 const music = async (p) => { await p.locator("[data-tab=music]:visible").click(); await p.waitForSelector("#cloud .link"); };
-const tokenOf = (p) => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x)), s = JSON.parse(localStorage.getItem(k)); return { token: s.access_token, id: s.user.id }; });
 const song = () => ({ time: window.__app.P?.time?.() ?? -1, kind: window.__app.P?.kind, playing: window.__app.P?.playing?.(), title: window.__app.S?.title, bpm: window.__app.S?.bpm, n: window.__app.S?.sections?.length, partial: window.__app.S?.partial });
 
 const helper = await signUp("ui-h"), host = helper.email.split("@")[1], mail = `labtest-ui-${engine}-${Date.now()}@${host}`, pw = "T" + crypto.randomUUID(); let me = null, browser = await open();
@@ -36,7 +15,7 @@ try {
 
   // ---- Suche nach Namen
   await a.fill("#musicApp #q", "la bachata manuel turizo"); let t = Date.now(); await a.click("#go"); await a.waitForSelector("#results .mini"); const titles = await a.locator("#results .mini h3").allTextContents();
-  check("Songsuche", /la bachata/i.test(titles[0]), `${titles.length} Treffer in ${Date.now() - t} ms: ${titles.slice(0, 3).join(" | ")}`); await wait(1200); await a.shot("2-suche");
+  check("Songsuche", /la bachata/i.test(titles[0]), `${titles.length} Treffer in ${Date.now() - t} ms: ${titles.slice(0, 3).join(" | ")}`); await a.waitForFunction(() => [...document.querySelector("#musicApp").shadowRoot.querySelectorAll("#results img.cov")].every((i) => i.complete && i.naturalWidth), null, { timeout: 20000 }).catch(() => {}); await a.shot("2-suche");
   const covers = await a.evaluate(() => [...document.querySelector("#musicApp").shadowRoot.querySelectorAll("#results img.cov")].map((i) => i.naturalWidth)); check("Cover-Bilder laden", covers.length > 0 && covers.every((w) => w > 0), covers.join(","));
   t = Date.now(); await a.locator("#results .mini").first().click(); await a.waitForSelector("#song:not([hidden])"); let s = await a.app(song); check("Hörprobe geladen und ausgewertet", s.kind === "audio" && s.partial && s.bpm > 60, `${s.title}, ${s.bpm} BPM, ${s.n} Teile, ${Date.now() - t} ms`); await a.shot("3-hoerprobe");
   await a.click("#play"); await wait(2500); s = await a.app(song); check("Hörprobe spielt", s.playing && s.time > 1, `${s.time.toFixed(1)} s`); await a.click("#play");
@@ -124,5 +103,4 @@ finally {
   note("Testsong aus der bisherigen Bibliothek gelöscht", (await fetch(`${OLD}song?id=alttest`, { method: "DELETE", headers: { "x-lib-code": CODE } }).catch(() => ({}))).status);
   for (const u of [me, helper]) if (u) check("Testkonto gelöscht", (await cleanUp(u)).status < 300);
 }
-const own = problems.filter((x) => !/youtube|ytimg|ERR_INTERNET|ERR_FAILED|fetch/i.test(x)); check("Keine Fehler in der Browser-Konsole", !own.length, own.slice(0, 4).join(" || "));
-console.log(bad ? `\n${bad} Prüfung(en) fehlgeschlagen` : "\nAlles in Ordnung"); process.exit(bad ? 1 : 0);
+finish();

@@ -31,7 +31,7 @@ export function startFake({ port = 54321, handler = null, log = false } = {}) {
       if (p === "/auth/v1/token") { const b = json(); const u = b.refresh_token ? users.get(b.refresh_token.slice(2)) : [...users.values()].find((x) => x.email === b.email && x.password === b.password); return u ? send(200, session(u)) : send(400, { error: "invalid_grant", error_description: "Invalid login credentials" }); }
       if (p === "/auth/v1/user") return users.has(uid) ? send(200, pub(users.get(uid))) : send(401, { msg: "invalid" });
       if (p === "/auth/v1/logout") return send(204);
-      if (!uid) return send(401, { message: "no auth" });
+      if (!uid && !p.startsWith("/storage/v1/object/public/")) return send(401, { message: "no auth" });   // unterschriebene Adressen gelten ohne Anmeldung
       // ---- Tabellen
       if (p.startsWith("/rest/v1/")) {
         const name = p.slice(9), all = table(name), pk = PK[name] || ["id"];
@@ -50,8 +50,13 @@ export function startFake({ port = 54321, handler = null, log = false } = {}) {
       // ---- Dateispeicher (nur der eigene Ordner)
       if (p.startsWith("/storage/v1/object/")) {
         const path = decodeURIComponent(p.slice(19)), own = (full) => full.split("/")[1] === uid;
+        if (path.startsWith("list/")) {   // Ordner haben wie im Original keine id
+          const { prefix } = json(), base = `${path.slice(5)}/${prefix}/`; if (!own(base)) return send(200, []); const names = new Map();
+          for (const f of files.keys()) if (f.startsWith(base)) { const [first, ...rest] = f.slice(base.length).split("/"); names.set(first, rest.length ? null : f); } return send(200, [...names].map(([name, id]) => ({ name, id })));
+        }
         if (path.startsWith("sign/")) { const f = path.slice(5); return own(f) && files.has(f) ? send(200, { signedURL: `/object/public/${f}?token=t` }) : send(400, { statusCode: "404", error: "not_found", message: "Object not found" }); }
-        if (path.startsWith("public/")) { const f = files.get(path.slice(7)); return f ? send(200, f.buf, { "content-type": f.type }) : send(404, {}); }
+        if (path.startsWith("public/")) { const f = files.get(path.slice(7)), m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ""); if (!f) return send(404, {}); if (!m) return send(200, f.buf, { "content-type": f.type, "accept-ranges": "bytes" });
+          const a = +m[1], b = Math.min(f.buf.length - 1, m[2] ? +m[2] : Infinity); return send(206, f.buf.subarray(a, b + 1), { "content-type": f.type, "accept-ranges": "bytes", "content-range": `bytes ${a}-${b}/${f.buf.length}` }); }
         if (req.method === "DELETE") { for (const pre of json().prefixes) if (own(path + "/" + pre)) files.delete(path + "/" + pre); return send(200, []); }
         if (req.method === "GET") { const f = files.get(path.replace(/^authenticated\//, "")); return f && own(path) ? send(200, f.buf, { "content-type": f.type }) : send(400, { statusCode: "404", error: "not_found", message: "Object not found" }); }
         if (!own(path)) return send(400, { statusCode: "403", error: "Unauthorized", message: "new row violates row-level security policy" });
@@ -61,6 +66,7 @@ export function startFake({ port = 54321, handler = null, log = false } = {}) {
         if (files.has(path) && req.headers["x-upsert"] !== "true" && req.method === "POST") return send(400, { statusCode: "409", error: "Duplicate", message: "The resource already exists" });
         files.set(path, { buf, type }); return send(200, { Key: path, Id: randomUUID() });
       }
+      if (p === "/functions/v1/delete-account") { users.delete(uid); return send(200, { ok: true }); }
       // ---- Edge Function (dieselbe Datei, die auch in Supabase läuft)
       if (p.startsWith("/functions/v1/") && handler) {
         const r = await handler(new Request("http://edge" + p.slice(13) + url.search, { method: req.method, headers: req.headers, body: ["GET", "HEAD"].includes(req.method) ? undefined : raw }));
