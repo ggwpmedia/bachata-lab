@@ -25,7 +25,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}input{font-size:16
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto}
-.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon{width:20px;height:20px;flex:none;pointer-events:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g{flex:1;min-width:0}
 /* Bausteine aus Bachata Lab */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);background:var(--surface);padding:10px 18px;border-radius:999px;font-weight:600;font-size:.92rem;white-space:nowrap;text-decoration:none;color:var(--ink);position:relative;overflow:hidden}
@@ -54,7 +54,7 @@ h2.sec{font:700 1.15rem/1.2 var(--f-display);margin:0;letter-spacing:-.01em}
 .hero .wrap{display:grid;gap:14px}
 .hero h2{margin:0 0 4px;font:800 1.35rem/1.15 var(--f-display);letter-spacing:-.01em}.hero p{margin:0;color:var(--night-2);font-size:.88rem}
 .searchrow{display:flex;gap:8px}.search{position:relative;flex:1;min-width:0}
-.search .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--night-2);pointer-events:none}
+.search .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--night-2)}
 .search .field{padding-left:40px;height:46px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:var(--night-ink)}.search .field::placeholder{color:var(--night-2)}
 .searchrow .btn{height:46px;padding-inline:20px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
