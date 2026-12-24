@@ -19,8 +19,9 @@ try {
   check("YouTube-Link: Titel wird geholt", title.length > 3, title); await tab(a, "lib"); await card(a, "Testfigur YouTube").waitFor(); check("Karte mit Vorschaubild", await a.waitForFunction(() => document.querySelector("#libList .card img")?.naturalWidth > 0, null, { timeout: 15000 }).then(() => true, () => false));
   await show(a, "Testfigur YouTube"); const ready = await a.waitForSelector("[data-rate='0.5']:not([disabled])", { timeout: 25000 }).then(() => true, () => false); check("YouTube-Player mit Tempo und Schleife", ready, ready ? "" : await a.textContent("#loopHint"));
   if (ready) {
-    const st = await a.evaluate(async () => { ytPlayer.mute(); ytPlayer.playVideo(); for (let i = 0; i < 40 && ytPlayer.getPlayerState() !== 1; i++) await new Promise((r) => setTimeout(r, 250)); return ytPlayer.getPlayerState(); });
-    if (st === 1) { await a.click("[data-rate='0.5']"); await wait(1200); const r = await a.evaluate(() => ytPlayer.getPlaybackRate()); check("YouTube: halbes Tempo", r === 0.5, r + "×"); } else note("YouTube: Abspielen", `in dieser Testumgebung nicht möglich (Zustand ${st})`);
+    const st = await a.evaluate(async () => { const y = YT.get("ytp"); y.mute(); y.playVideo(); for (let i = 0; i < 40 && y.getPlayerState() !== 1; i++) await new Promise((r) => setTimeout(r, 250)); return y.getPlayerState(); });
+    if (st === 1) { await a.click("[data-rate='0.5']"); await wait(1200); const r = await a.evaluate(() => YT.get("ytp").getPlaybackRate()); check("YouTube: halbes Tempo", r === 0.5, r + "×");
+      await a.click("[data-rate='1']"); await a.click("#setA"); await wait(2500); await a.click("#setB"); await a.click("#loopTgl"); const seen = []; for (let i = 0; i < 40; i++) { seen.push(await a.evaluate(() => YT.get("ytp").getCurrentTime())); await wait(200); } const back = seen.filter((t, i) => i && t < seen[i - 1] - 0.5).length; check("YouTube: Übungsschleife", back >= 1, `${Math.min(...seen.slice(5)).toFixed(1)}–${Math.max(...seen).toFixed(1)} s, ${back}× zurück`); } else note("YouTube: Abspielen", `in dieser Testumgebung nicht möglich (Zustand ${st})`);
   }
   await a.shot("lab-1-youtube"); await a.locator("#detailDlg [data-close]").first().click(); await closed(a, "detailDlg");
 
