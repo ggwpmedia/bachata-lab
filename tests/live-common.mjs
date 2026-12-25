@@ -23,5 +23,5 @@ export const device = async (browser, name) => {
 };
 export const enter = async (p, mail, pw, isNew) => { await p.goto(url); await p.waitForSelector("#authView:not([hidden])"); if (isNew) await p.click("#authToggle"); await p.fill("#aEmail", mail); await p.fill("#aPw", pw); await p.click("#authSubmit"); await p.waitForSelector("#appView:not([hidden])"); };
 export const tokenOf = (p) => p.evaluate(() => { const k = Object.keys(localStorage).find((x) => /^sb-.*-auth-token$/.test(x)), s = JSON.parse(localStorage.getItem(k)); return { token: s.access_token, id: s.user.id }; });
-// Fehler in der Konsole melden (YouTube selbst und bewusst getrennte Verbindungen zählen nicht) und mit dem passenden Ergebnis enden
-export const finish = () => { const own = problems.filter((x) => !/youtube|ytimg|ERR_INTERNET|ERR_FAILED|fetch/i.test(x)); check("Keine Fehler in der Browser-Konsole", !own.length, own.slice(0, 4).join(" || ")); console.log(bad ? `\n${bad} Prüfung(en) fehlgeschlagen` : "\nAlles in Ordnung"); process.exit(bad ? 1 : 0); };
+// Fehler in der Konsole melden (YouTube selbst, die Bedienleiste von Safari und bewusst getrennte Verbindungen zählen nicht) und mit dem passenden Ergebnis enden
+export const finish = () => { const own = problems.filter((x) => !/youtube|ytimg|ERR_INTERNET|ERR_FAILED|fetch|WebGL: context lost|iconName = /i.test(x)); check("Keine Fehler in der Browser-Konsole", !own.length, own.slice(0, 4).join(" || ")); console.log(bad ? `\n${bad} Prüfung(en) fehlgeschlagen` : "\nAlles in Ordnung"); process.exit(bad ? 1 : 0); };
