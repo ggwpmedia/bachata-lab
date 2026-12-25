@@ -1553,10 +1553,12 @@ function resetVideoPick(note) {
   $("#fFileBtnTxt").textContent = note ? "Neues Video wählen" : "Eigenes Video hochladen";
   $("#fFileInfo").textContent = note || "";
 }
+// Erst das Laden beenden, dann die Datei freigeben: Safari meldet sonst Ladefehler
+const letGo = (v, url) => { v.removeAttribute("src"); v.load(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
 function readMeta(file) {
   return new Promise((res) => {
     const v = document.createElement("video"); const url = URL.createObjectURL(file);
-    const done = (m) => { clearTimeout(t); URL.revokeObjectURL(url); v.removeAttribute("src"); res(m); };
+    const done = (m) => { clearTimeout(t); v.onerror = null; letGo(v, url); res(m); };
     const t = setTimeout(() => done(null), 8000);
     v.preload = "metadata"; v.muted = true; v.playsInline = true;
     v.onloadedmetadata = () => done(isFinite(v.duration) && v.duration > 0 && v.videoWidth ? { duration: v.duration, w: v.videoWidth, h: v.videoHeight } : null);
@@ -1642,7 +1644,7 @@ function startCompression(file, plan, onProgress) {
   try { if (ac) { audioSrc = ac.createMediaElementSource(v); audioDest = ac.createMediaStreamDestination(); audioSrc.connect(audioDest); } } catch { audioDest = null; }
   const unlock = v.play(); if (unlock) unlock.then(() => v.pause()).catch(() => {});
   let cancelled = false, rec = null, wake = null;
-  const cleanup = () => { try { v.pause(); } catch {} v.removeAttribute("src"); v.remove(); URL.revokeObjectURL(url); if (ac) ac.close().catch(() => {}); if (wake) wake.release().catch(() => {}); };
+  const cleanup = () => { try { v.pause(); } catch {} letGo(v, url); v.remove(); if (ac) ac.close().catch(() => {}); if (wake) wake.release().catch(() => {}); };
   const done = (async () => {
     try { wake = await navigator.wakeLock?.request("screen"); } catch {}
     if (v.readyState < 1) await new Promise((res, rej) => { v.addEventListener("loadedmetadata", res, { once: true }); v.addEventListener("error", () => rej(new Error("Das Video konnte nicht gelesen werden.")), { once: true }); });
