@@ -14,8 +14,8 @@ if (!url) {
 }
 const phone = engine === "webkit" ? playwright.devices["iPhone 14"] : playwright.devices["Pixel 7"];
 export const open = (args = []) => playwright[engine].launch(engine === "chromium" ? { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", ...args] } : {});
-export const device = async (browser, name) => {
-  const ctx = await browser.newContext({ ...phone, deviceScaleFactor: 1.5, locale: "de-DE", timezoneId: "Europe/Berlin", ...(engine === "chromium" ? { permissions: ["microphone"] } : {}) }), p = await ctx.newPage(); p.setDefaultTimeout(45000);
+export const device = async (browser, name, opt = {}) => {
+  const ctx = await browser.newContext({ ...phone, deviceScaleFactor: 1.5, locale: "de-DE", timezoneId: "Europe/Berlin", ...(engine === "chromium" ? { permissions: ["microphone"] } : {}), ...opt }), p = await ctx.newPage(); p.setDefaultTimeout(45000);
   p.on("pageerror", (e) => problems.push(`${name}: ${e.message}`)); p.on("console", (m) => { if (m.type() === "error") problems.push(`${name} [Konsole] ${m.text().slice(0, 200)} ${m.location().url.slice(0, 120)}`); });
   p.shot = async (n) => { await p.screenshot({ path: path.join(SHOTS, `${engine}-${n}.jpg`), type: "jpeg", quality: 70 }); if (process.env.LOG_SHOTS) console.log(`BILD ${engine}-${n} ${(await p.screenshot({ type: "jpeg", quality: 45, scale: "css" })).toString("base64")}`); }; p.app = (fn, a) => p.evaluate(fn, a);
   p.msg = (id, re, ms = 45000) => p.waitForFunction(([i, r]) => new RegExp(r).test(document.querySelector("#musicApp").shadowRoot.getElementById(i).textContent), [id, re.source], { timeout: ms });

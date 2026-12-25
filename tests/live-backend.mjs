@@ -6,12 +6,12 @@ const URL_ = process.env.SUPABASE || html.match(/SUPABASE_URL = "([^"]+)"/)[1], 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let bad = 0;
 const check = (name, ok, info = "") => { console.log(`${ok ? "ok    " : "FEHLER"} ${name}${info ? "  – " + info : ""}`); if (!ok) bad++; };
-const call = async (path, { token, headers, ...opt } = {}) => {
+export const call = async (path, { token, headers, ...opt } = {}) => {
   const r = await fetch(URL_ + path, { ...opt, headers: { apikey: KEY, ...(token ? { authorization: "Bearer " + token } : {}), ...headers }, signal: AbortSignal.timeout(60000) });
   const type = r.headers.get("content-type") || "", body = type.includes("json") ? await r.json().catch(() => null) : new Uint8Array(await r.arrayBuffer());
   return { status: r.status, type, body };
 };
-const post = (body, token, headers) => ({ method: "POST", token, headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+export const post = (body, token, headers) => ({ method: "POST", token, headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
 
 export async function signUp(tag) {
   for (const host of ["bachatalab.test", "example.org", "users.noreply.github.com"]) {

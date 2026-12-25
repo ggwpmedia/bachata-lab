@@ -44,4 +44,6 @@ Der Supabase-Free-Plan erlaubt 50 MB pro Datei und 1 GB Speicher insgesamt (gete
 
 ## Tests
 
-*Actions → Live-Test* prüft den echten Server und bedient die App in Chrome und in der Safari-Technik auf einem Mac: Konto anlegen, Song suchen, speichern, zweites Gerät, Korrektur, Übernahme per Code, Mitschneiden. Dafür entstehen Wegwerf-Konten, die am Ende wieder gelöscht werden. Läuft automatisch auf Arbeits-Branches; von Hand auch gegen die veröffentlichte Adresse.
+*Actions → Live-Test* prüft den echten Server und bedient die App in Chrome und in der Safari-Technik auf einem Mac: Tutorial per Link anlegen, eigene Videos hochladen, verkleinern, in Schleife üben und löschen, Songs suchen, speichern, korrigieren, übernehmen und mitschneiden, alles auch auf einem zweiten Gerät. Außerdem geht er durch alle Ansichten und Dialoge und meldet, was über den Rand ragt. Dafür entstehen Wegwerf-Konten, die am Ende wieder gelöscht werden. Läuft automatisch auf Arbeits-Branches; von Hand auch gegen die veröffentlichte Adresse.
+
+Ohne Supabase, zum Ausprobieren auf dem eigenen Rechner: `node tests/local.mjs live-lab.mjs` (ebenso `live-ui.mjs`, `live-layout.mjs`).

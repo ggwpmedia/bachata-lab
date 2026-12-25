@@ -51,6 +51,8 @@ jobs:
       - run: node tests/live-lab.mjs ${{ matrix.browser }} "$APP_URL"     # Figuren, Videos, Abgleich
       - run: node tests/live-ui.mjs ${{ matrix.browser }} "$APP_URL"      # Musik
         if: always()
+      - run: node tests/live-layout.mjs ${{ matrix.browser }} "$APP_URL"  # Nichts ragt über den Rand
+        if: always()
       - uses: actions/upload-artifact@v4
         if: always()
         with:
